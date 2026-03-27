@@ -1,0 +1,116 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleFooterCTA from '../../components/ArticleFooterCTA.astro';
+import { getTutorialEntries, getTutorialSeriesContext } from '../../data/content';
+import { tutorialCategoryLabels } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getTutorialEntries();
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const categoryLabel = tutorialCategoryLabels[entry.data.category];
+const publishedLabel = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+}).format(entry.data.publishedAt);
+const seriesContext = await getTutorialSeriesContext(entry.id);
+const resourceEntries = await getCollection('resources');
+const resourceMap = new Map(resourceEntries.map((resource) => [resource.id, resource]));
+const relatedResources = entry.data.relatedResources
+  .map((id) => resourceMap.get(id))
+  .filter((resource): resource is (typeof resourceEntries)[number] => Boolean(resource));
+---
+
+<BaseLayout title={`${entry.data.title} | 教程 | JC 的增长笔记`} description={entry.data.excerpt}>
+  <section class="page-hero" data-word="Read,">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">{categoryLabel}</div>
+      <h1>
+        {entry.data.title}
+        <span class="light">{entry.data.readTime}</span>
+      </h1>
+      <p class="page-intro">{entry.data.excerpt}</p>
+    </div>
+  </section>
+
+  <section class="section-wrap spacer-top">
+    <div class="shell">
+      <div class="post-layout">
+        <article class="post-article" data-reveal>
+          <div class="post-meta-row">
+            <span>教程详情</span>
+            <span>{seriesContext ? `${seriesContext.meta.label} · 第 ${seriesContext.index + 1} 篇` : categoryLabel}</span>
+          </div>
+          <div class="post-prose">
+            <Content />
+          </div>
+        </article>
+
+        <aside class="post-aside" data-reveal>
+          <div class="post-side-card">
+            <div class="section-label">阅读提示</div>
+            <ul class="post-list">
+              <li>主题：{categoryLabel}</li>
+              {seriesContext && (
+                <li>
+                  系列：{seriesContext.meta.label} · 第 {seriesContext.index + 1} / {seriesContext.total} 篇
+                </li>
+              )}
+              <li>阅读时长：{entry.data.readTime}</li>
+              <li>发布时间：{publishedLabel}</li>
+              {entry.data.tags.length > 0 && <li>标签：{entry.data.tags.join(' / ')}</li>}
+            </ul>
+          </div>
+
+          {relatedResources.length > 0 && (
+            <div class="post-side-card">
+              <div class="section-label">相关资源</div>
+              <ul class="post-list">
+                {relatedResources.map((resource) => (
+                  <li>
+                    <a href={`/resources#${resource.id}`}>{resource.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div class="post-side-card">
+            <div class="section-label">下一步</div>
+            <p>
+              {seriesContext?.next
+                ? '这一篇看完后，最适合继续按系列顺序往下读，再去资源页拿对应清单。'
+                : '如果这个系列已经看到这里了，下一步更适合去资源页拿模板和清单，再收好后续入口。'}
+            </p>
+            <ul class="post-list">
+              {seriesContext?.next && (
+                <li>
+                  <a href={`/tutorials/${seriesContext.next.slug}/`}>继续看下一篇</a>
+                </li>
+              )}
+              <li>
+                <a href="/resources">去资源页拿执行框架</a>
+              </li>
+              <li>
+                <a href="/subscribe">看联系与更新</a>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <ArticleFooterCTA
+    currentSlug={entry.id}
+    relatedResources={entry.data.relatedResources}
+  />
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import type { NavItem } from '../data/site';
+
+type Props = {
+  items: NavItem[];
+  currentPath: string;
+};
+
+const { items, currentPath } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="shell header-shell">
+    <a class="site-logo" href="/">JC 的增长笔记</a>
+    <nav class="site-nav" aria-label="主导航">
+      <ul>
+        {items.map((item) => (
+          <li>
+            <a href={item.href} class={currentPath === item.href ? 'is-active' : ''}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="header-cta" href="/subscribe">联系入口</a>
+  </div>
+</header>

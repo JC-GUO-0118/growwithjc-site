@@ -1,0 +1,12 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+
+const site = 'https://www.growwithjc.com';
+
+// https://astro.build/config
+export default defineConfig({
+  output: 'static',
+  site,
+  integrations: [sitemap()],
+});

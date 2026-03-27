@@ -1,0 +1,50 @@
+---
+import FaqItem from '../components/FaqItem.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SubscribePanel from '../components/SubscribePanel.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { faqs } from '../data/site';
+---
+
+<BaseLayout title="FAQ | JC 的增长笔记" description="FAQ 页面，说明内容边界、联系方式和后续课程节奏。">
+  <section class="page-hero" data-word="FAQ,">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">FAQ</div>
+      <h1>
+        常见问题
+        <span class="light">把站点边界、内容逻辑和获取路径说清楚</span>
+      </h1>
+      <p class="page-intro">FAQ 不是为了凑页面，而是提前把用户最关心的预期、边界和后续路径交代清楚。</p>
+    </div>
+  </section>
+
+  <section class="section-wrap spacer-top">
+    <div class="shell">
+      <SectionHeading label="Answers" title="常见问题" light="先把边界和预期说清楚" />
+      <div class="faq-list">
+        {faqs.map((item) => <FaqItem item={item} />)}
+      </div>
+
+      <div class="content-grid" style="margin-top: 1.5rem;" data-reveal>
+        <article class="content-card">
+          <h3>内容边界</h3>
+          <p>这个站优先承接公开教程、资源入口和课程方向，不把首页做成强销售页，也不把 FAQ 写成成交话术。</p>
+        </article>
+        <article class="content-card">
+          <h3>联系入口</h3>
+          <p>联系入口会统一维护在“联系与更新”页里。邮件提醒只保留为补充，不再放成唯一出口。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <SubscribePanel
+    compact
+    title="先把联系路径收好"
+    description="FAQ 把预期说清楚，联系与更新页负责统一承接入口；这样首页和文章页就不用反复堆同一种 CTA。"
+    primaryActionHref="/subscribe"
+    primaryActionLabel="看联系与更新"
+    secondaryActionHref="/about"
+    secondaryActionLabel="了解关于我"
+  />
+</BaseLayout>

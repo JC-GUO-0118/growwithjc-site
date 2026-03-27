@@ -1,0 +1,79 @@
+---
+import SectionHeading from '../components/SectionHeading.astro';
+import SubscribePanel from '../components/SubscribePanel.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { aboutActions, aboutContactNotes, aboutPrinciples, aboutStats, aboutStory } from '../data/site';
+---
+
+<BaseLayout title="关于 | JC 的增长笔记" description="关于页，说明我写什么、怎么判断问题，以及这个站为什么会长成现在这样。">
+  <section class="page-hero" data-word="About,">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">About</div>
+      <h1>
+        关于 JC
+        <span class="light">先把方法、边界和做站理由讲清楚</span>
+      </h1>
+      <p class="page-intro">
+        这里不是套模板式自我介绍，而是把这个站为什么存在、我怎么判断问题，以及你从这里最适合怎么开始看说清楚。
+      </p>
+    </div>
+  </section>
+
+  <section class="about-section section-wrap">
+    <div class="shell">
+      <SectionHeading label="Profile" title="我更想把什么讲清楚" light="不是堆观点，而是把判断和顺序整理成可复用版本" />
+      <div class="about-layout">
+        <div class="about-text" data-reveal>
+          {aboutStory.map((item) => <p>{item}</p>)}
+          <span class="about-sig">- JC</span>
+        </div>
+        <div class="content-grid" data-reveal>
+          {aboutStats.map((item) => (
+            <article class="content-card">
+              <h3>{item.value}</h3>
+              <p><strong>{item.label}</strong></p>
+              <p>{item.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="content-grid" style="margin-top: 2rem;" data-reveal>
+        <article class="content-card">
+          <h3>我怎么写</h3>
+          <ul class="post-list">
+            {aboutPrinciples.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+        <article class="content-card" id="contact">
+          <h3>当前联系说明</h3>
+          <ul class="post-list">
+            {aboutContactNotes.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+      </div>
+
+      <div class="bundle-strip" data-reveal>
+        <p>如果你想先判断内容是否对口，最直接的路径仍然是先按系列看教程，再去资源页拿清单和框架。</p>
+        <div class="hero-actions">
+          {aboutActions.map((item) => (
+            <a href={item.href} class={item.href === '/subscribe' ? 'btn-text' : 'btn-primary'}>
+              {item.label}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SubscribePanel
+    compact
+    title="关于页只负责讲清楚，不负责装作什么都准备好了"
+    description="真实案例数据和公开私域入口补齐后，会优先更新这里和“联系与更新”页；底层承接结构已经先搭好。"
+    primaryActionHref="/subscribe"
+    primaryActionLabel="看联系与更新"
+    secondaryActionHref="/tutorials"
+    secondaryActionLabel="回到教程"
+  />
+</BaseLayout>

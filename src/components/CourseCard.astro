@@ -1,0 +1,33 @@
+---
+import type { CourseItem } from '../data/site';
+
+type Props = {
+  item: CourseItem;
+  index: number;
+  simplified?: boolean;
+};
+
+const { item, index, simplified = false } = Astro.props;
+const isPaidCourse = /^[¥￥]/.test(item.price);
+
+const badgeClass =
+  item.status === '热门'
+    ? 'badge-popular'
+    : item.status === '新课'
+      ? 'badge-new'
+      : 'badge-coming';
+---
+
+<a class="course-card" href={`/courses/${item.slug}/`} data-reveal>
+  <span class={`course-badge ${badgeClass}`}>{simplified ? '筹备中' : item.status}</span>
+  <div class="course-num">{String(index + 1).padStart(2, '0')}</div>
+  <h3>{item.title}</h3>
+  <p class="course-desc">{item.summary}</p>
+  <div class="course-footer">
+    <div class="course-price">
+      {simplified ? '课程方向' : item.price}
+      {!simplified && isPaidCourse && <span> / 永久</span>}
+    </div>
+    <div class="course-meta">{simplified ? '暂不开放购买' : item.lessons}</div>
+  </div>
+</a>

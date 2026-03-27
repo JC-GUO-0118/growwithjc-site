@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleRow from './ArticleRow.astro';
+import ResourceCard from './ResourceCard.astro';
+import SubscribePanel from './SubscribePanel.astro';
+import TallyEmbed from './TallyEmbed.astro';
+import { getRelatedTutorialItems, getTutorialSeriesContext, toResourceItem } from '../data/content';
+
+type Props = {
+  currentSlug: string;
+  relatedResources: string[];
+};
+
+const { currentSlug, relatedResources } = Astro.props;
+
+const relatedArticles = await getRelatedTutorialItems(currentSlug);
+const seriesContext = await getTutorialSeriesContext(currentSlug);
+
+const resourceEntries = await getCollection('resources');
+const resourceMap = new Map(resourceEntries.map((entry) => [entry.id, entry]));
+const relatedResourceItems = relatedResources
+  .map((slug) => resourceMap.get(slug))
+  .filter((entry): entry is (typeof resourceEntries)[number] => Boolean(entry))
+  .map(toResourceItem);
+---
+
+<section class="section-wrap article-footer-cta">
+  <div class="shell">
+    {seriesContext && (seriesContext.previous || seriesContext.next) && (
+      <div class="post-related">
+        <div class="section-top" data-reveal>
+          <div>
+            <div class="section-label">{seriesContext.meta.label}</div>
+            <h2 class="section-title">
+              按顺序继续
+              <span class="light"> · 不要从系列中段跳来跳去</span>
+            </h2>
+          </div>
+        </div>
+        <div class="content-grid">
+          {seriesContext.previous && (
+            <article class="content-card">
+              <h3>上一篇</h3>
+              <p>{seriesContext.previous.title}</p>
+              <a href={`/tutorials/${seriesContext.previous.slug}/`} class="resource-link">
+                回到上一步 <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+          )}
+          {seriesContext.next && (
+            <article class="content-card">
+              <h3>下一篇</h3>
+              <p>{seriesContext.next.title}</p>
+              <a href={`/tutorials/${seriesContext.next.slug}/`} class="resource-link">
+                继续往下看 <span aria-hidden="true">&rarr;</span>
+              </a>
+            </article>
+          )}
+        </div>
+      </div>
+    )}
+
+    {relatedArticles.length > 0 && (
+      <div class="post-related">
+        <div class="section-top" data-reveal>
+          <div>
+            <div class="section-label">Continue</div>
+            <h2 class="section-title">
+              相关教程 <span class="light"> · 同主题的延伸阅读</span>
+            </h2>
+          </div>
+        </div>
+        <div class="articles-list">
+          {relatedArticles.map((item, index) => <ArticleRow item={item} index={index} />)}
+        </div>
+      </div>
+    )}
+
+    {relatedResourceItems.length > 0 && (
+      <div class="post-related">
+        <div class="section-top" data-reveal>
+          <div>
+            <div class="section-label">Resources</div>
+            <h2 class="section-title">
+              相关资源 <span class="light"> · 把这篇文章需要的框架和清单一起拿走</span>
+            </h2>
+          </div>
+        </div>
+        <div class="resource-grid">
+          {relatedResourceItems.map((item) => <ResourceCard item={item} />)}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<SubscribePanel
+  compact
+  title="把后续路径一次收好"
+  description="这篇文章负责把问题讲清楚；如果你想继续沿着系列往下看，或者先收资源入口，这里就是统一承接位。"
+  primaryActionHref="/subscribe"
+  primaryActionLabel="看联系与更新"
+  secondaryActionHref="/resources"
+  secondaryActionLabel="拿相关资源"
+/>
+
+<section class="section-wrap spacer-top article-footer-feedback">
+  <div class="shell">
+    <article class="content-card tally-placeholder" data-reveal>
+      <h3>投票与反馈</h3>
+      <p>如果你想看下一篇更具体的拆解，这里后面会承接 Tally 投票和简短反馈。</p>
+      <TallyEmbed height="220" />
+    </article>
+  </div>
+</section>

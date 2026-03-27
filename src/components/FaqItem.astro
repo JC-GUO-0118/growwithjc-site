@@ -1,0 +1,19 @@
+---
+import type { FaqItem as FaqEntry } from '../data/site';
+
+type Props = {
+  item: FaqEntry;
+};
+
+const { item } = Astro.props;
+---
+
+<details class="faq-item" data-reveal>
+  <summary>
+    <span>{item.question}</span>
+    <span class="faq-toggle" aria-hidden="true"></span>
+  </summary>
+  <div class="faq-answer">
+    <p>{item.answer}</p>
+  </div>
+</details>

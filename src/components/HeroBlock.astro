@@ -1,0 +1,56 @@
+---
+type Props = {
+  eyebrow: string;
+  title: string;
+  accent: string;
+  subtitle: string;
+  description: string;
+  primaryHref: string;
+  primaryLabel: string;
+  secondaryHref: string;
+  secondaryLabel: string;
+};
+
+const {
+  eyebrow,
+  title,
+  accent,
+  subtitle,
+  description,
+  primaryHref,
+  primaryLabel,
+  secondaryHref,
+  secondaryLabel,
+} = Astro.props;
+---
+
+<section class="hero hero-scene">
+  <div class="shell hero-shell" data-motion-scene>
+    <div class="hero-backdrop" aria-hidden="true">
+      <span class="hero-frame hero-frame-a"></span>
+      <span class="hero-frame hero-frame-b"></span>
+      <span class="hero-frame hero-frame-c"></span>
+      <span class="hero-line hero-line-a"></span>
+      <span class="hero-line hero-line-b"></span>
+      <span class="hero-dot"></span>
+      <span class="hero-glow"></span>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-intro" data-reveal>{eyebrow}</div>
+      <h1 data-reveal>
+        <span class="hero-main-line">
+          {title} <span class="serif-accent">{accent}</span>
+        </span>
+        <span class="light">{subtitle}</span>
+      </h1>
+      <p class="hero-desc" data-reveal>{description}</p>
+      <div class="hero-actions" data-reveal>
+        <a href={primaryHref} class="btn-primary">
+          {primaryLabel}
+          <span class="arr" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href={secondaryHref} class="btn-text">{secondaryLabel}</a>
+      </div>
+    </div>
+  </div>
+</section>

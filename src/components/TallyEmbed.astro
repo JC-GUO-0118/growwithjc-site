@@ -1,0 +1,28 @@
+---
+type Props = {
+  formId?: string;
+  height?: string;
+};
+
+const { formId, height = '300' } = Astro.props;
+---
+
+<div class="tally-embed">
+  {formId ? (
+    <>
+      <iframe
+        data-tally-src={`https://tally.so/embed/${formId}?alignLeft=1&hideTitle=1`}
+        loading="lazy"
+        width="100%"
+        height={height}
+        frameborder="0"
+        title="投票表单"
+      ></iframe>
+      <script is:inline src="https://tally.so/widgets/embed.js"></script>
+    </>
+  ) : (
+    <div class="tally-placeholder">
+      <p>投票入口会在后面接入。现在如果你已经有明确想看的主题，先去“联系与更新”页收好入口，我会按反馈优先整理。</p>
+    </div>
+  )}
+</div>

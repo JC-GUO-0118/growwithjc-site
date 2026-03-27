@@ -1,0 +1,100 @@
+---
+import ArticleRow from '../components/ArticleRow.astro';
+import HeroBlock from '../components/HeroBlock.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SubscribePanel from '../components/SubscribePanel.astro';
+import { getHomeTutorialHighlights, getResourceEntries, toResourceItem } from '../data/content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const tutorials = await getHomeTutorialHighlights(3);
+const resources = (await getResourceEntries()).map(toResourceItem);
+---
+
+<BaseLayout
+  title="JC 的增长笔记"
+  description="一个围绕 Shopify 运营、EDM 自动化、CRO 和增长策略的中文内容站。"
+>
+  <HeroBlock
+    eyebrow="Shopify · EDM · Conversion"
+    title="跨境电商"
+    accent="增长"
+    subtitle="把踩过的坑，整理成可复用的方法"
+    description="围绕 Shopify 运营、邮件自动化和转化率优化，分享判断逻辑、执行顺序和真正能重复使用的动作。"
+    primaryHref="/tutorials"
+    primaryLabel="先看教程"
+    secondaryHref="/resources"
+    secondaryLabel="进入资源库"
+  />
+
+  <section class="section-wrap">
+    <div class="shell">
+      <SectionHeading
+        label="Tutorials"
+        title="先看两条主线"
+        light="EDM 和 CRO 都先从系列开头进入"
+        actionHref="/tutorials"
+        actionLabel="全部教程"
+      />
+      <div class="articles-list">
+        {tutorials.map((item, index) => <ArticleRow item={item} index={index} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-wrap">
+    <div class="shell">
+      <SectionHeading
+        label="Resources"
+        title="精选资源"
+        light="框架、清单与模板"
+        actionHref="/resources"
+        actionLabel="进入资源页"
+      />
+      <div class="resource-grid">
+        {resources.map((item) => <ResourceCard item={item} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section section-wrap">
+    <div class="shell">
+      <SectionHeading
+        label="About"
+        title="我是 JC"
+        light="做 Shopify 独立站增长运营"
+        actionHref="/about"
+        actionLabel="了解更多关于我"
+      />
+      <div class="content-grid" data-reveal>
+        <article class="content-card">
+          <p>我是 JC，做 Shopify 独立站增长运营。</p>
+          <p>这个站记录我在 EDM、CRO 和 Shopify 运营上的实战经验，只写自己验证过的方法。</p>
+        </article>
+        <article class="content-card">
+          <h3>你可以在这里找到什么？</h3>
+          <p>教程负责拆问题，资源负责给框架，联系与更新页负责把后续入口统一收起来。</p>
+          <a href="/about" class="resource-link">
+            了解更多关于我 <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+      </div>
+      <div class="bundle-strip" data-reveal>
+        <p>先通过公开内容判断是不是对口，再去“联系与更新”页收好后续入口，不再把死掉的邮箱表单摆在最前面。</p>
+        <a href="/subscribe" class="btn-primary">
+          看联系入口
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <SubscribePanel
+    title="先把联系和更新收在一个地方"
+    description="这里不再用假表单拦你留邮箱。先看教程、拿资源，再决定要不要继续跟进后续更新。"
+    primaryActionHref="/subscribe"
+    primaryActionLabel="看联系与更新"
+    secondaryActionHref="/resources"
+    secondaryActionLabel="先收资源"
+  />
+</BaseLayout>

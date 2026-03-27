@@ -1,0 +1,59 @@
+---
+import { contactHub } from '../data/site';
+
+type Props = {
+  title?: string;
+  description?: string;
+  compact?: boolean;
+  primaryActionHref?: string;
+  primaryActionLabel?: string;
+  secondaryActionHref?: string;
+  secondaryActionLabel?: string;
+  note?: string;
+  status?: string[];
+};
+
+const {
+  title = contactHub.title,
+  description = contactHub.description,
+  compact = false,
+  primaryActionHref = contactHub.primaryAction.href,
+  primaryActionLabel = contactHub.primaryAction.label,
+  secondaryActionHref = contactHub.secondaryAction.href,
+  secondaryActionLabel = contactHub.secondaryAction.label,
+  note = contactHub.note,
+  status = contactHub.status,
+} = Astro.props;
+---
+
+<section class:list={['subscribe-section', compact && 'is-compact']}>
+  <div class="shell">
+    <div class:list={['subscribe-panel', compact && 'is-compact']} data-reveal>
+      <div class="subscribe-copy">
+        <div class="section-label">Contact</div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <div class="subscribe-points">
+          {status.map((item) => <span>{item}</span>)}
+        </div>
+      </div>
+      <div class="subscribe-card">
+        <div class="subscribe-actions">
+          <a href={primaryActionHref} class="btn-primary">
+            {primaryActionLabel}
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a href={secondaryActionHref} class="btn-text">
+            {secondaryActionLabel}
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+        <div class="subscribe-note">{note}</div>
+        <div class="subscribe-meta">
+          <span>不再放假表单</span>
+          <span>联系和更新统一维护</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

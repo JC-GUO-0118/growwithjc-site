@@ -1,0 +1,93 @@
+---
+import { getTutorialEntries, getResourceEntries, toResourceItem } from '../data/content';
+import ResourceCard from '../components/ResourceCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SubscribePanel from '../components/SubscribePanel.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resourceTypeChipLabels, resourceTypeLabels, resourceTypeOrder } from '../data/site';
+
+const resources = (await getResourceEntries()).map(toResourceItem);
+const tutorials = await getTutorialEntries();
+const tutorialMap = new Map(tutorials.map((item) => [item.id, item.data.title]));
+
+const resourceGroups = resourceTypeOrder
+  .map((type) => ({
+    type,
+    label: resourceTypeLabels[type],
+    chip: resourceTypeChipLabels[type],
+    items: resources.filter((item) => item.type === type),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout title="资源 | JC 的增长笔记" description="资源页，展示 SOP、模板、清单和工具栈。">
+  <section class="page-hero" data-word="Tools," id="resources-top">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">Resources</div>
+      <h1>
+        资源库
+        <span class="light">把方法整理成可收藏、可复用的框架</span>
+      </h1>
+      <p class="page-intro">
+        资源页负责把 SOP、模板、清单和工具栈拆出来，让内容不只停留在“看过一篇文章”，而是真能回头复用。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-wrap spacer-top">
+    <div class="shell">
+      <div class="resource-filter" aria-label="资源分类筛选">
+        <a href="#resources-top" class="filter-btn is-active">全部</a>
+        {resourceGroups.map((group) => (
+          <a href={`#group-${group.type}`} class="filter-btn">{group.chip}</a>
+        ))}
+      </div>
+
+      <SectionHeading label="Curated" title="首批资源入口" light="先把框架亮出来" />
+      {resourceGroups.map((group) => (
+        <section class="resource-group" id={`group-${group.type}`}>
+          <div class="section-top" data-reveal>
+            <div>
+              <div class="section-label">{group.chip}</div>
+              <h2 class="section-title">
+                {group.label}
+                <span class="light"> · 可直接收藏和回查的执行入口</span>
+              </h2>
+            </div>
+          </div>
+          <div class="resource-grid">
+            {group.items.map((item) => (
+              <ResourceCard
+                item={item}
+                relatedTutorials={item.relatedTutorials
+                  .map((slug) => ({ slug, title: tutorialMap.get(slug) }))
+                  .filter((tutorial): tutorial is { slug: string; title: string } => Boolean(tutorial.title))}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <div class="content-grid" style="margin-top: 2rem;" data-reveal>
+        <article class="content-card">
+          <h3>免费层</h3>
+          <p>先展示结构、判断逻辑和轻量版速查，让用户在公开内容阶段就能拿走一些真正有用的东西。</p>
+        </article>
+        <article class="content-card">
+          <h3>进阶层</h3>
+          <p>更完整的执行模板、下载包和配套课程会留在后面分层开放，而不是一开始就把所有内容堆在一起。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <SubscribePanel
+    compact
+    title="资源先看结构，联系入口统一后补"
+    description="资源页先负责把可复用框架亮出来；真实私域入口补齐后，也会统一从“联系与更新”页往下承接。"
+    primaryActionHref="/subscribe"
+    primaryActionLabel="看联系与更新"
+    secondaryActionHref="/tutorials"
+    secondaryActionLabel="回到教程"
+  />
+</BaseLayout>

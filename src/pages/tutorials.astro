@@ -1,0 +1,113 @@
+---
+import ArticleRow from '../components/ArticleRow.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SubscribePanel from '../components/SubscribePanel.astro';
+import { getTutorialLibraryGroups } from '../data/content';
+import { tutorialCategoryOrder, tutorialCategoryLabels } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const tutorialGroups = await getTutorialLibraryGroups();
+---
+
+<BaseLayout title="教程 | JC 的增长笔记" description="教程列表页，包含分类入口和文章列表。">
+  <section class="page-hero" data-word="Read,">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">Tutorials</div>
+      <h1>
+        免费教程
+        <span class="light">先看问题，再看动作怎么落地</span>
+      </h1>
+      <p class="page-intro">这里承接公开文章，围绕高频问题、常见误区和执行判断，帮助你先找到最该修的地方。</p>
+    </div>
+  </section>
+
+  <section class="section-wrap spacer-top">
+    <div class="shell">
+      <div class="articles-filter" aria-label="教程分类筛选">
+        <button type="button" class="filter-btn is-active" data-filter="all">全部</button>
+        {tutorialCategoryOrder.map((category) => (
+          <button type="button" class="filter-btn" data-filter={category}>
+            {tutorialCategoryLabels[category]}
+          </button>
+        ))}
+      </div>
+
+      <div class="search-shell" data-reveal>
+        <form action="#" method="get">
+          <input type="search" placeholder="搜索标题、主题或框架词" aria-label="搜索教程" />
+          <button class="btn-primary" type="button">搜索</button>
+        </form>
+      </div>
+
+      <SectionHeading label="Library" title="教程路径" light="先按系列顺序看，再跳到专题补充" />
+      {tutorialGroups.map((group) => (
+        <section class="resource-group" data-tutorial-group>
+          <SectionHeading label={group.label} title={group.title} light={group.description} />
+          <div class="articles-list">
+            {group.items.map((item, index) => <ArticleRow item={item} index={index} />)}
+          </div>
+        </section>
+      ))}
+      <div class="content-card filter-empty" data-reveal hidden>
+        <h3>这个分类下暂时没有文章</h3>
+        <p>先看看其他分类，或者去“联系与更新”页收好后续入口，等新内容上线时再回来接着看。</p>
+      </div>
+
+      <div class="bundle-strip" data-reveal>
+        <p>看完教程后，可以继续去资源页拿框架、清单和工具栈，把判断方法接到更具体的执行动作上。</p>
+        <a href="/resources" class="btn-primary">
+          看精选资源
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <SubscribePanel
+    compact
+    title="系列看完后，下一步去哪里"
+    description="教程页负责把判断顺序讲清楚；如果你想继续拿模板、清单或收好后续入口，这里再接过去。"
+    primaryActionHref="/resources"
+    primaryActionLabel="去资源页"
+    secondaryActionHref="/subscribe"
+    secondaryActionLabel="看联系与更新"
+  />
+
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const buttons = Array.from(document.querySelectorAll('[data-filter]'));
+      const cards = Array.from(document.querySelectorAll('.article-row[data-category]'));
+      const groups = Array.from(document.querySelectorAll('[data-tutorial-group]'));
+      const empty = document.querySelector('.filter-empty');
+
+      if (!buttons.length || !cards.length) return;
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const filter = button.getAttribute('data-filter') ?? 'all';
+          let visibleCount = 0;
+
+          buttons.forEach((item) => item.classList.remove('is-active'));
+          button.classList.add('is-active');
+
+          cards.forEach((card) => {
+            const category = card.getAttribute('data-category');
+            const show = filter === 'all' || category === filter;
+            card.toggleAttribute('hidden', !show);
+            if (show) visibleCount += 1;
+          });
+
+          groups.forEach((group) => {
+            const groupCards = Array.from(group.querySelectorAll('.article-row[data-category]'));
+            const hasVisible = groupCards.some((card) => !card.hasAttribute('hidden'));
+            group.toggleAttribute('hidden', !hasVisible);
+          });
+
+          if (empty) {
+            empty.toggleAttribute('hidden', visibleCount !== 0);
+          }
+        });
+      });
+    });
+  </script>
+</BaseLayout>

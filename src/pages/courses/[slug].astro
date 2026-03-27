@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import SubscribePanel from '../../components/SubscribePanel.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('courses');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={`${entry.data.title} | 课程 | JC 的增长笔记`} description={entry.data.summary}>
+  <section class="page-hero" data-word="Learn,">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">课程方向</div>
+      <h1>
+        {entry.data.title}
+        <span class="light">筹备中</span>
+      </h1>
+      <p class="page-intro">{entry.data.summary}</p>
+    </div>
+  </section>
+
+  <section class="section-wrap spacer-top">
+    <div class="shell">
+      <div class="post-layout">
+        <article class="post-article" data-reveal>
+          <div class="post-meta-row">
+            <span>{entry.data.lessons}</span>
+            <span>暂不开放购买</span>
+          </div>
+          <div class="post-prose">
+            <p><strong>当前状态：</strong>课程内容仍在筹备中，这个页面先用来承接方向说明和判断你是否适合。</p>
+            <Content />
+          </div>
+        </article>
+
+        <aside class="post-aside" data-reveal>
+          <div class="post-side-card">
+            <div class="section-label">适合谁</div>
+            <ul class="post-list">
+              {entry.data.audience.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div class="post-side-card">
+            <div class="section-label">不适合谁</div>
+            <ul class="post-list">
+              {entry.data.notFor.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <div class="detail-grid" style="margin-top: 2rem;" data-reveal>
+        <article class="course-detail-card is-wide">
+          <h3>课程目录</h3>
+          <ol>
+            {entry.data.outline.map((item) => <li>{item}</li>)}
+          </ol>
+        </article>
+      </div>
+
+      <div class="bundle-strip" data-reveal>
+        <p>课程还没开放购买，所以现在更适合先去看公开教程和资源，把基础判断顺序先走对。</p>
+        <a href="/tutorials" class="btn-primary">
+          先看教程
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <SubscribePanel
+    compact
+    title="等课程准备好之前，先把入口收好"
+    description="课程页现阶段不卖课，只说明方向。联系与更新页会负责统一承接后续公开入口。"
+    primaryActionHref="/subscribe"
+    primaryActionLabel="看联系与更新"
+    secondaryActionHref="/resources"
+    secondaryActionLabel="去资源页"
+  />
+</BaseLayout>

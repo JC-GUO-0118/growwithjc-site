@@ -1,0 +1,23 @@
+---
+import type { TutorialItem } from '../data/site';
+
+type Props = {
+  item: TutorialItem;
+  index: number;
+};
+
+const { item, index } = Astro.props;
+---
+
+<a class="article-row" href={`/tutorials/${item.slug}/`} data-reveal data-category={item.category}>
+  <div class="article-num">{String(index + 1).padStart(2, '0')}</div>
+  <div class="article-main">
+    <div class="article-tag-row">
+      <div class="article-tag">{item.categoryLabel}</div>
+      {item.seriesStepLabel && <div class="article-series">{item.seriesStepLabel}</div>}
+    </div>
+    <h3 class="article-title">{item.title}</h3>
+    <p class="article-excerpt">{item.excerpt}</p>
+  </div>
+  <div class="article-meta">{item.readTime}</div>
+</a>

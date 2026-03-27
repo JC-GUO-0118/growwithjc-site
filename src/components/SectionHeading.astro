@@ -1,0 +1,26 @@
+---
+type Props = {
+  label: string;
+  title: string;
+  light?: string;
+  actionHref?: string;
+  actionLabel?: string;
+};
+
+const { label, title, light, actionHref, actionLabel } = Astro.props;
+---
+
+<div class="section-top" data-reveal>
+  <div>
+    <div class="section-label">{label}</div>
+    <h2 class="section-title">
+      {title}
+      {light && <span class="light"> · {light}</span>}
+    </h2>
+  </div>
+  {actionHref && actionLabel && (
+    <a class="see-all" href={actionHref}>
+      {actionLabel} <span aria-hidden="true">&rarr;</span>
+    </a>
+  )}
+</div>

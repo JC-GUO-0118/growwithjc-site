@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "growwithjc.com"
+        }
+      ],
+      "destination": "https://www.growwithjc.com/$1",
+      "permanent": true
+    }
+  ]
+}

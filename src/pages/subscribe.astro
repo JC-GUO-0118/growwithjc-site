@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SubscribePanel from '../components/SubscribePanel.astro';
+import { aboutActions, aboutContactNotes, contactHub } from '../data/site';
+---
+
+<BaseLayout title="联系与更新 | JC 的增长笔记" description="统一承接联系入口、更新方式和后续内容路径。">
+  <section class="page-hero" data-word="Reach,">
+    <div class="shell" data-reveal>
+      <div class="page-intro-eyebrow">Contact</div>
+      <h1>
+        联系与更新
+        <span class="light">把入口放在一个地方，而不是全站堆假表单</span>
+      </h1>
+      <p class="page-intro">
+        这一页先统一承接联系说明和后续更新方式。邮件提醒可以保留，但它不该继续冒充网站里唯一、而且已经可用的主 CTA。
+      </p>
+    </div>
+  </section>
+
+  <SubscribePanel
+    title={contactHub.title}
+    description={contactHub.description}
+    primaryActionHref={contactHub.primaryAction.href}
+    primaryActionLabel={contactHub.primaryAction.label}
+    secondaryActionHref={contactHub.secondaryAction.href}
+    secondaryActionLabel={contactHub.secondaryAction.label}
+    note={contactHub.note}
+    status={contactHub.status}
+  />
+
+  <section class="section-wrap spacer-top">
+    <div class="shell">
+      <SectionHeading label="Now" title="当前建议的使用方式" light="先把路径走顺，再补真实私域链接" />
+      <div class="content-grid" data-reveal>
+        {aboutContactNotes.map((item) => (
+          <article class="content-card">
+            <p>{item}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="bundle-strip" data-reveal>
+        <p>如果你现在只是想判断内容是不是对口，最有效的方式仍然是先看教程系列，再去资源页拿对应框架。</p>
+        <div class="hero-actions">
+          {aboutActions.map((item) => (
+            <a href={item.href} class={item.href === '/subscribe' ? 'btn-text' : 'btn-primary'}>
+              {item.label}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
