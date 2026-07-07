@@ -15,10 +15,10 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<BaseLayout title={`${entry.data.title} | 课程 | JC 的增长笔记`} description={entry.data.summary}>
-  <section class="page-hero" data-word="Learn,">
+<BaseLayout title={`${entry.data.title} | 模块总览 | JC 独立站笔记`} description={entry.data.summary}>
+  <section class="page-hero doc-library-hero" data-word="Learn,">
     <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">课程方向</div>
+      <div class="page-intro-eyebrow">验证中的模块</div>
       <h1>
         {entry.data.title}
         <span class="light">筹备中</span>
@@ -33,10 +33,10 @@ const { Content } = await render(entry);
         <article class="post-article" data-reveal>
           <div class="post-meta-row">
             <span>{entry.data.lessons}</span>
-            <span>暂不开放购买</span>
+            <span>{entry.data.price}</span>
           </div>
           <div class="post-prose">
-            <p><strong>当前状态：</strong>课程内容仍在筹备中，这个页面先用来承接方向说明和判断你是否适合。</p>
+            <p><strong>当前状态：</strong>这个模块仍在验证中。这里先说明它可能解决的问题、适合人群和边界，不把它写成已经成熟的课程商品。</p>
             <Content />
           </div>
         </article>
@@ -67,9 +67,9 @@ const { Content } = await render(entry);
       </div>
 
       <div class="bundle-strip" data-reveal>
-        <p>课程还没开放购买，所以现在更适合先去看公开教程和资源，把基础判断顺序先走对。</p>
+        <p>这个模块还没开放购买，所以现在更适合先看公开文章和资源，把基础判断顺序先走对。</p>
         <a href="/tutorials" class="btn-primary">
-          先看教程
+          先看文章
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>
@@ -78,8 +78,8 @@ const { Content } = await render(entry);
 
   <SubscribePanel
     compact
-    title="等课程准备好之前，先把入口收好"
-    description="课程页现阶段不卖课，只说明方向。联系与更新页会负责统一承接后续公开入口。"
+    title="先别为了课程而课程"
+    description="如果这个模块对应你的真实卡点，可以带着问题来聊；如果只是想系统学习，先看公开内容更合适。"
     primaryActionHref="/subscribe"
     primaryActionLabel="看联系与更新"
     secondaryActionHref="/resources"

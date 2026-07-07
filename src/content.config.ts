@@ -22,7 +22,7 @@ const courses = defineCollection({
     title: z.string(),
     summary: z.string(),
     price: z.string(),
-    status: z.enum(['热门', '新课', '即将上线']),
+    status: z.enum(['即将上线']),
     lessons: z.string(),
     audience: z.array(z.string()),
     notFor: z.array(z.string()),

@@ -3,6 +3,17 @@ export type NavItem = {
   label: string;
 };
 
+export type SidebarLink = {
+  href: string;
+  label: string;
+  description?: string;
+};
+
+export type SidebarGroup = {
+  title: string;
+  links: SidebarLink[];
+};
+
 export type TutorialCategory = 'edm' | 'cro' | 'shopify' | 'strategy';
 export type TutorialSeries = 'edm-foundations' | 'cro-foundations';
 
@@ -30,13 +41,13 @@ export const tutorialSeriesMeta: Record<
     label: 'EDM 系列',
     shortLabel: 'EDM',
     title: '从什么时候开始做，到自动化怎么搭',
-    description: '按顺序把 EDM 的起步判断、基础 Flow 和进阶节奏走完。',
+    description: '先判断为什么要收邮箱，再搭基础 Flow、养信誉、做分层和复盘。',
   },
   'cro-foundations': {
     label: 'CRO 系列',
     shortLabel: 'CRO',
     title: '从诊断到修复，把顺序先摆正',
-    description: '先判断问题在哪，再决定每一步该怎么修，不靠拍脑袋改站。',
+    description: '先确认问题卡在哪一层，再修页面、信任、路径和结账摩擦。',
   },
 };
 
@@ -52,6 +63,8 @@ export type TutorialItem = {
   excerpt: string;
   readTime: string;
   publishedAt: Date;
+  tags: string[];
+  relatedResources: string[];
 };
 
 export type ResourceType = 'sop' | 'template' | 'checklist' | 'toolkit' | 'quickref';
@@ -93,7 +106,7 @@ export type ResourceItem = {
   href: string;
 };
 
-export type CourseStatus = '热门' | '新课' | '即将上线';
+export type CourseStatus = '即将上线';
 
 export type CourseItem = {
   slug: string;
@@ -121,74 +134,108 @@ export type LinkAction = {
 };
 
 export const siteMeta = {
-  title: 'JC 的增长笔记',
-  description: '围绕 Shopify 独立站增长的中文内容站，先讲 EDM、CRO 和执行顺序，再承接资源与后续课程。',
+  title: 'JC｜AI x Shopify 独立站增长诊断',
+  description:
+    'JC 的个人网站，展示 Shopify 独立站增长、Google Ads / Feed、CRO、EDM、SEO 和 AI 工作流的判断方式。',
 };
 
 export const navItems: NavItem[] = [
   { href: '/', label: '首页' },
-  { href: '/tutorials', label: '教程' },
-  { href: '/resources', label: '资源' },
-  { href: '/courses', label: '课程' },
-  { href: '/about', label: '关于' },
-  { href: '/faq', label: 'FAQ' },
+  { href: '/tutorials', label: '知识库' },
+  { href: '/resources', label: '速查卡' },
+  { href: '/courses', label: '模块总览' },
+  { href: '/about', label: '关于我' },
+  { href: '/subscribe', label: '联系/咨询' },
+];
+
+export const siteSidebarGroups: SidebarGroup[] = [
+  {
+    title: '开始阅读',
+    links: [
+      { href: '/', label: '开门见山', description: '本站说明与阅读方式' },
+      { href: '/tutorials', label: '知识库总览', description: '按问题域阅读文章' },
+      { href: '/resources', label: '速查卡', description: 'SOP、模板与清单' },
+    ],
+  },
+  {
+    title: '问题域',
+    links: [
+      { href: '/tutorials?category=shopify', label: 'Shopify 运营', description: '后台、支付、履约与基础配置' },
+      { href: '/tutorials?category=cro', label: '建站与转化', description: '从结账往回修页面路径' },
+      { href: '/tutorials?category=edm', label: '流量与营销', description: 'EDM、触达、留存与复盘' },
+      { href: '/tutorials?category=strategy', label: '商业经营', description: '预算、优先级与增长判断' },
+    ],
+  },
+  {
+    title: '验证中的交付',
+    links: [
+      { href: '/courses', label: '课程模块', description: '仍在验证，不包装成答案' },
+      { href: '/about#principles', label: '判断原则', description: '内容、咨询和产品化边界' },
+      { href: '/faq', label: 'FAQ', description: '先把误会说清楚' },
+    ],
+  },
 ];
 
 export const aboutStory = [
-  '我是 JC，长期围绕 Shopify 独立站增长做运营与内容整理，公开主线先聚焦 EDM 和 CRO。',
-  '这个站不是把碎片笔记直接搬上网，而是把反复验证过的判断逻辑、执行顺序和可复用框架整理成更适合公开阅读的版本。',
-  '我更在意的是先把问题诊断对，再决定要不要上工具、做流程或买课程，而不是把每个页面都写成强销售话术。',
+  '我是 JC，长期围绕 Shopify 独立站处理流量、Feed / GMC、广告结构、页面体验、EDM、SEO 和运营效率问题。',
+  '我不是纯理论型内容创作者，也不是只讲工具的 AI 爱好者。我的主线更偏实操：先在真实业务里处理问题，再把判断沉淀成 SOP、工具、内容、咨询和课程素材。',
+  '我习惯先把问题拆清楚，再决定要不要行动。这个习惯有副作用：有时会过度分析。但它也让我适合把模糊问题拆成结构、边界、优先级和下一步动作。',
 ];
 
 export const aboutPrinciples = [
-  '先讲判断框架，再讲工具和动作，不用花哨术语替代思考。',
-  '先把结构搭稳，再慢慢补模板、课程和承接层，不靠假进度条制造热闹。',
-  '优先公开真正能复用的东西：清单、顺序、决策方式，而不只是一堆观点。',
+  '不把“内容信号”直接写成“付费意愿”。曝光、收藏和涨粉只能说明这个问题值得继续观察。',
+  '不把一次付费咨询直接写成成熟产品。它证明有人愿意付费，但还没有证明可以规模化复用。',
+  '不把 AI 包装成万能工具。AI 必须接进 Feed 检查、页面自查、内容复盘和 SOP 沉淀这些真实流程。',
 ];
 
 export const aboutStats: AboutStat[] = [
   {
-    value: '18',
-    label: '已上线教程',
-    detail: 'EDM 和 CRO 两条主线已经能从首页、列表一路读到详情页。',
-  },
-  {
-    value: '6',
-    label: '资源入口',
-    detail: 'SOP、模板、清单、速查和工具栈都已经有清晰承接位。',
+    value: '19',
+    label: '小红书内容复盘',
+    detail: '已发布笔记按曝光、观看、CTR、收藏、涨粉和分享复盘，不只看点赞。',
   },
   {
     value: '2',
-    label: '优先主线',
-    detail: '先把 EDM / CRO 讲透，再决定后面怎么扩 Shopify 和增长专题。',
+    label: '高信号内容方向',
+    detail: '独立站能力判断题，以及 AI x Shopify 工作流，是目前更值得继续押的主线。',
+  },
+  {
+    value: 'L3',
+    label: '1 对 1 咨询验证',
+    detail: '已有付费验证，但还不把它写成可规模化产品；服务模板仍在打磨。',
+  },
+  {
+    value: '6',
+    label: '站内资源框架',
+    detail: 'CRO、EDM、Shopify 结账和路径检查先做成轻量清单，方便回查。',
   },
 ];
 
 export const contactHub = {
-  title: '联系与更新',
+  title: '带着一个具体问题来',
   description:
-    '站内先把联系入口和更新路径收在一个地方。邮件提醒只保留为次要入口，不再伪装成已经可用的主转化表单。',
+    '如果你正在做 Shopify 独立站，最好先说清楚阶段、站点状态、已经做过什么，以及现在最想解决的一个结果。',
   note:
-    '如果你是从小红书或其他社媒过来的，现阶段最直接的方式仍然是回到你看到内容的平台私信我。站内公开联系链接补齐后，也会先统一放在这里。',
-  status: ['联系入口优先', '邮件提醒后补', '站内持续更新'],
+    '如果你是从小红书或其他社媒过来的，现阶段最直接的方式仍然是回到你看到内容的平台私信我。站内公开入口会逐步补齐，但不会用一个没接好的表单挡在最前面。',
+  status: ['Shopify 独立站优先', '问题越具体越好', '按验证推进'],
   primaryAction: {
     href: '/tutorials',
-    label: '先看教程',
+    label: '先看诊断文章',
   },
   secondaryAction: {
     href: '/resources',
-    label: '去资源页',
+    label: '拿检查清单',
   },
 };
 
 export const aboutContactNotes = [
-  '现阶段公开联系入口还没全部补齐，所以我先把死掉的邮箱表单撤掉，避免用户点进去却没有下一步。',
-  '后续小红书、飞书群或公众号入口会统一维护在同一个承接位里，不再散落在各个页面里各写一套。',
-  '如果你现在只是想判断内容是否对口，最有效的方式仍然是先从教程系列和资源页走一遍。',
+  '如果你要咨询，最好带着站点阶段、核心问题、已经做过的动作和最想解决的一个结果来。',
+  '如果你只是想判断内容是否对口，先看文章和资源就够了，不需要立刻进入咨询。',
+  '课程和系统服务仍在验证期；没有验证到可复用交付前，我不会把它写成成熟产品。',
 ];
 
 export const aboutActions: LinkAction[] = [
-  { href: '/tutorials', label: '按系列看教程' },
+  { href: '/tutorials', label: '按系列看文章' },
   { href: '/resources', label: '先收资源入口' },
   { href: '/subscribe', label: '看联系与更新' },
 ];
@@ -196,22 +243,22 @@ export const aboutActions: LinkAction[] = [
 export const faqs: FaqItem[] = [
   {
     question: '这个站是做什么的？',
-    answer: '这是一个围绕 Shopify 独立站增长的中文内容站，公开内容先聚焦 EDM、CRO、Shopify 运营和增长判断。',
+    answer: '这是 JC 的个人网站，主线是 Shopify 独立站增长诊断，以及 AI 如何进入真实运营流程。它先展示判断方式，再承接文章、资源、咨询和验证中的模块。',
   },
   {
     question: '第一次进来，应该从哪里开始看？',
-    answer: '建议先从教程页的系列入口开始。EDM 和 CRO 都已经按顺序整理好了，不需要先看最新一篇。',
+    answer: '如果你有具体问题，先从首页的问题地图看自己卡在哪一层；如果你只是想判断是否对口，先看文章页的 CRO 和 EDM 系列。',
   },
   {
     question: '免费内容、资源和课程分别负责什么？',
-    answer: '免费教程负责解释问题和判断顺序，资源页负责给清单与框架，课程页现在只承接方向说明，不提前制造已开卖的错觉。',
+    answer: '免费文章负责解释问题和判断顺序，资源页负责给清单与框架，课程页只放仍在验证的模块方向，不把 L0 / L1 的东西写成成熟产品。',
   },
   {
     question: '为什么不把订阅放成唯一 CTA？',
-    answer: '你的用户更多来自小红书和私域交流。邮件提醒可以保留，但不该变成站内唯一出口，更不该用一个还没接好的假表单挡在最前面。',
+    answer: '现在更重要的是让你先判断内容和问题是否对口。联系入口会统一维护，但不会用一个还没接好的表单制造虚假的转化感。',
   },
   {
     question: '现在怎么联系你？',
-    answer: '当前站内会先把联系说明统一放在“联系与更新”页。真实社媒和群入口补齐后，也会优先更新到那里；邮件提醒只保留为次要承接。',
+    answer: '如果你从小红书或社媒内容过来，先回到原平台私信是最直接的方式。站内会继续补公开入口，但咨询前最好先准备好站点阶段和具体问题。',
   },
 ];

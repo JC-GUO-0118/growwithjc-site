@@ -6,15 +6,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { faqs } from '../data/site';
 ---
 
-<BaseLayout title="FAQ | JC 的增长笔记" description="FAQ 页面，说明内容边界、联系方式和后续课程节奏。">
-  <section class="page-hero" data-word="FAQ,">
+<BaseLayout title="FAQ | JC 独立站笔记" description="关于 JC 的内容边界、联系方式、课程验证状态和阅读顺序。">
+  <section class="page-hero doc-library-hero" data-word="FAQ,">
     <div class="shell" data-reveal>
       <div class="page-intro-eyebrow">FAQ</div>
       <h1>
         常见问题
-        <span class="light">把站点边界、内容逻辑和获取路径说清楚</span>
+        <span class="light">边界说清楚，才不容易误会</span>
       </h1>
-      <p class="page-intro">FAQ 不是为了凑页面，而是提前把用户最关心的预期、边界和后续路径交代清楚。</p>
+      <p class="page-intro">这里回答几个最容易误会的问题：这个站能帮你什么，哪些还在验证，什么时候适合联系。</p>
     </div>
   </section>
 
@@ -28,11 +28,11 @@ import { faqs } from '../data/site';
       <div class="content-grid" style="margin-top: 1.5rem;" data-reveal>
         <article class="content-card">
           <h3>内容边界</h3>
-          <p>这个站优先承接公开教程、资源入口和课程方向，不把首页做成强销售页，也不把 FAQ 写成成交话术。</p>
+          <p>公开文章和资源负责展示判断方式；课程和服务仍按证据等级推进，不把假设写成成熟产品。</p>
         </article>
         <article class="content-card">
           <h3>联系入口</h3>
-          <p>联系入口会统一维护在“联系与更新”页里。邮件提醒只保留为补充，不再放成唯一出口。</p>
+          <p>如果你已经能说清楚站点阶段和具体卡点，联系会更有效；如果还不确定，先从问题地图和文章看起。</p>
         </article>
       </div>
     </div>
@@ -40,8 +40,8 @@ import { faqs } from '../data/site';
 
   <SubscribePanel
     compact
-    title="先把联系路径收好"
-    description="FAQ 把预期说清楚，联系与更新页负责统一承接入口；这样首页和文章页就不用反复堆同一种 CTA。"
+    title="看完边界，再决定下一步"
+    description="如果你只是了解我，先看文章和资源；如果你要咨询，带着站点阶段、已做动作和一个具体问题来。"
     primaryActionHref="/subscribe"
     primaryActionLabel="看联系与更新"
     secondaryActionHref="/about"

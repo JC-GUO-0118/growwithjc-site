@@ -1,0 +1,37 @@
+---
+import { siteSidebarGroups } from '../data/site';
+
+type Props = {
+  currentPath: string;
+};
+
+const { currentPath } = Astro.props;
+
+const isActiveHref = (href: string) => {
+  const url = href.split('?')[0].split('#')[0];
+
+  if (url === '/') {
+    return currentPath === '/';
+  }
+
+  return currentPath.startsWith(url);
+};
+---
+
+<aside class="site-sidebar" aria-label="站内模块目录">
+  <div class="site-sidebar-inner">
+    {siteSidebarGroups.map((group) => (
+      <section class="site-sidebar-group">
+        <h2>{group.title}</h2>
+        <nav aria-label={group.title}>
+          {group.links.map((link) => (
+            <a href={link.href} class={isActiveHref(link.href) ? 'is-active' : ''}>
+              <span>{link.label}</span>
+              {link.description && <small>{link.description}</small>}
+            </a>
+          ))}
+        </nav>
+      </section>
+    ))}
+  </div>
+</aside>

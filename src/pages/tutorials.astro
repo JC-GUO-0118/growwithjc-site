@@ -9,21 +9,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const tutorialGroups = await getTutorialLibraryGroups();
 ---
 
-<BaseLayout title="教程 | JC 的增长笔记" description="教程列表页，包含分类入口和文章列表。">
-  <section class="page-hero" data-word="Read,">
+<BaseLayout title="知识库 | JC 独立站笔记" description="按独立站增长问题组织的知识库入口，包含 CRO、EDM、Shopify 运营和增长判断。">
+  <section class="page-hero doc-library-hero" data-word="Read,">
     <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">Tutorials</div>
+      <div class="page-intro-eyebrow">Knowledge Base</div>
       <h1>
-        免费教程
-        <span class="light">先看问题，再看动作怎么落地</span>
+        按问题域看笔记
+        <span class="light">先定位卡点，再看具体动作</span>
       </h1>
-      <p class="page-intro">这里承接公开文章，围绕高频问题、常见误区和执行判断，帮助你先找到最该修的地方。</p>
+      <p class="page-intro">
+        我把文章按独立站常见问题组织：先判断是不是流量问题，再看页面承接、信任、结账、EDM 和后续留存。
+      </p>
     </div>
   </section>
 
   <section class="section-wrap spacer-top">
     <div class="shell">
-      <div class="articles-filter" aria-label="教程分类筛选">
+      <div class="articles-filter" aria-label="文章分类筛选">
         <button type="button" class="filter-btn is-active" data-filter="all">全部</button>
         {tutorialCategoryOrder.map((category) => (
           <button type="button" class="filter-btn" data-filter={category}>
@@ -34,12 +36,12 @@ const tutorialGroups = await getTutorialLibraryGroups();
 
       <div class="search-shell" data-reveal>
         <form action="#" method="get">
-          <input type="search" placeholder="搜索标题、主题或框架词" aria-label="搜索教程" />
-          <button class="btn-primary" type="button">搜索</button>
+          <input type="search" name="query" placeholder="搜索标题、主题或框架词" aria-label="搜索文章" data-library-search />
+          <button class="btn-primary" type="submit">搜索</button>
         </form>
       </div>
 
-      <SectionHeading label="Library" title="教程路径" light="先按系列顺序看，再跳到专题补充" />
+      <SectionHeading label="Library" title="阅读路径" light="先按系列顺序看，再跳到专题补充" />
       {tutorialGroups.map((group) => (
         <section class="resource-group" data-tutorial-group>
           <SectionHeading label={group.label} title={group.title} light={group.description} />
@@ -50,11 +52,11 @@ const tutorialGroups = await getTutorialLibraryGroups();
       ))}
       <div class="content-card filter-empty" data-reveal hidden>
         <h3>这个分类下暂时没有文章</h3>
-        <p>先看看其他分类，或者去“联系与更新”页收好后续入口，等新内容上线时再回来接着看。</p>
+        <p>先看看其他分类。Google Ads / Feed / AI 工作流相关内容会继续从现有资料库迁移进来。</p>
       </div>
 
       <div class="bundle-strip" data-reveal>
-        <p>看完教程后，可以继续去资源页拿框架、清单和工具栈，把判断方法接到更具体的执行动作上。</p>
+        <p>看完文章后，可以去资源页拿框架、清单和工具栈，把判断方法接到更具体的执行动作上。</p>
         <a href="/resources" class="btn-primary">
           看精选资源
           <span aria-hidden="true">&rarr;</span>
@@ -65,8 +67,8 @@ const tutorialGroups = await getTutorialLibraryGroups();
 
   <SubscribePanel
     compact
-    title="系列看完后，下一步去哪里"
-    description="教程页负责把判断顺序讲清楚；如果你想继续拿模板、清单或收好后续入口，这里再接过去。"
+    title="如果你已经看出问题在哪一层"
+    description="下一步不是继续刷文章，而是拿清单复查，或者带着站点阶段和一个具体问题来聊。"
     primaryActionHref="/resources"
     primaryActionLabel="去资源页"
     secondaryActionHref="/subscribe"
@@ -79,35 +81,76 @@ const tutorialGroups = await getTutorialLibraryGroups();
       const cards = Array.from(document.querySelectorAll('.article-row[data-category]'));
       const groups = Array.from(document.querySelectorAll('[data-tutorial-group]'));
       const empty = document.querySelector('.filter-empty');
+      const searchInput = document.querySelector('[data-library-search]');
+      const params = new URLSearchParams(window.location.search);
+      let activeFilter = params.get('category') || 'all';
+      let activeQuery = (params.get('query') || '').trim().toLowerCase();
 
       if (!buttons.length || !cards.length) return;
 
+      const applyFilters = () => {
+        let visibleCount = 0;
+
+        buttons.forEach((item) => {
+          item.classList.toggle('is-active', item.getAttribute('data-filter') === activeFilter);
+        });
+
+        cards.forEach((card) => {
+          const category = card.getAttribute('data-category');
+          const haystack = (card.getAttribute('data-search') || '').toLowerCase();
+          const matchesCategory = activeFilter === 'all' || category === activeFilter;
+          const matchesQuery = !activeQuery || haystack.includes(activeQuery);
+          const show = matchesCategory && matchesQuery;
+          card.toggleAttribute('hidden', !show);
+          if (show) visibleCount += 1;
+        });
+
+        groups.forEach((group) => {
+          const groupCards = Array.from(group.querySelectorAll('.article-row[data-category]'));
+          const hasVisible = groupCards.some((card) => !card.hasAttribute('hidden'));
+          group.toggleAttribute('hidden', !hasVisible);
+        });
+
+        if (empty) {
+          empty.toggleAttribute('hidden', visibleCount !== 0);
+        }
+      };
+
+      if (!buttons.some((button) => button.getAttribute('data-filter') === activeFilter)) {
+        activeFilter = 'all';
+      }
+
+      if (searchInput) {
+        searchInput.value = activeQuery;
+        searchInput.form?.addEventListener('submit', (event) => {
+          event.preventDefault();
+          activeQuery = searchInput.value.trim().toLowerCase();
+          applyFilters();
+
+          const nextParams = new URLSearchParams(window.location.search);
+          if (activeQuery) {
+            nextParams.set('query', activeQuery);
+          } else {
+            nextParams.delete('query');
+          }
+          if (activeFilter !== 'all') {
+            nextParams.set('category', activeFilter);
+          } else {
+            nextParams.delete('category');
+          }
+          const nextUrl = `${window.location.pathname}${nextParams.toString() ? `?${nextParams}` : ''}`;
+          window.history.replaceState({}, '', nextUrl);
+        });
+      }
+
       buttons.forEach((button) => {
         button.addEventListener('click', () => {
-          const filter = button.getAttribute('data-filter') ?? 'all';
-          let visibleCount = 0;
-
-          buttons.forEach((item) => item.classList.remove('is-active'));
-          button.classList.add('is-active');
-
-          cards.forEach((card) => {
-            const category = card.getAttribute('data-category');
-            const show = filter === 'all' || category === filter;
-            card.toggleAttribute('hidden', !show);
-            if (show) visibleCount += 1;
-          });
-
-          groups.forEach((group) => {
-            const groupCards = Array.from(group.querySelectorAll('.article-row[data-category]'));
-            const hasVisible = groupCards.some((card) => !card.hasAttribute('hidden'));
-            group.toggleAttribute('hidden', !hasVisible);
-          });
-
-          if (empty) {
-            empty.toggleAttribute('hidden', visibleCount !== 0);
-          }
+          activeFilter = button.getAttribute('data-filter') ?? 'all';
+          applyFilters();
         });
       });
+
+      applyFilters();
     });
   </script>
 </BaseLayout>

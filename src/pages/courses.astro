@@ -10,16 +10,16 @@ const courses = (await getCourseEntries()).map(toCourseItem);
 const upcomingCount = courses.filter((item) => item.status === '即将上线').length;
 ---
 
-<BaseLayout title="课程（筹备中）| JC 的增长笔记" description="课程正在筹备中，当前以方向说明和用户反馈为主。">
-  <section class="page-hero" data-word="Learn,">
+<BaseLayout title="模块总览 | JC 独立站笔记" description="课程模块仍在验证中，当前只说明可能沉淀的方向、适合人群和边界。">
+  <section class="page-hero doc-library-hero" data-word="Learn,">
     <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">Courses</div>
+      <div class="page-intro-eyebrow">Modules</div>
       <h1>
-        课程
-        <span class="light">筹备中</span>
+        模块总览
+        <span class="light">不把还没验证完的东西卖成答案</span>
       </h1>
       <p class="page-intro">
-        我正在整理一系列围绕 EDM、CRO 和 Shopify 运营的实战课程。现在先把课程方向、大纲和适合人群说清楚，不提前制造“已经开卖”的错觉。
+        这些方向来自内容信号、咨询问题和已有知识库。它们可以说明我可能会把什么系统化，但还不能被写成已经成熟的课程产品。
       </p>
     </div>
   </section>
@@ -28,8 +28,8 @@ const upcomingCount = courses.filter((item) => item.status === '即将上线').l
     <div class="shell">
       <SectionHeading
         label="Courses"
-        title="课程方向"
-        light="先用真实条目承接内容路线"
+        title="可能沉淀的方向"
+        light="先看问题是否真实，再看是否值得产品化"
       />
       <div class="courses-grid">
         {courses.map((item, index) => <CourseCard item={item} index={index} simplified />)}
@@ -37,12 +37,12 @@ const upcomingCount = courses.filter((item) => item.status === '即将上线').l
 
       <div class="content-grid" style="margin-top: 2rem;" data-reveal>
         <article class="content-card">
-          <h3>当前开放方式</h3>
-          <p>现在只开放课程方向说明、大纲和适合人群，不做价格承诺，也不暗示已经正式开卖。</p>
+          <h3>当前状态</h3>
+          <p>只开放方向说明、适合人群和大纲草稿，不做价格承诺，也不暗示已经正式开卖。</p>
         </article>
         <article class="content-card">
           <h3>现在先看什么？</h3>
-          <p>在正式交付之前，更适合先看公开教程和资源页，把判断框架、常见误区和执行顺序先吃透。这样后面课程上线时会更容易衔接。</p>
+          <p>先看公开文章和资源页，把判断框架、常见误区和执行顺序走一遍。能说清楚自己卡点时，再考虑是否需要更系统的交付。</p>
         </article>
       </div>
 
@@ -52,19 +52,19 @@ const upcomingCount = courses.filter((item) => item.status === '即将上线').l
           <TallyEmbed />
         </article>
         <article class="content-card">
-          <h3>这一页的角色</h3>
-          <p>课程页现在更像一个内容承接层：先让你看到有哪些方向、每门课适合谁，再决定要不要继续等更新。</p>
+          <h3>验证标准</h3>
+          <p>内容信号、用户问题、付费咨询、交付结果和可复用 SOP 要分开看。不到后两层，不把课程写成成熟商品。</p>
         </article>
       </div>
 
       <div class="bundle-strip" data-reveal>
         <p>
           {upcomingCount > 0
-            ? `还有 ${upcomingCount} 门课程在继续筹备中。现在更适合先把公开教程和资源吃透，再决定后面要不要继续跟进。`
-            : '课程还在继续整理中。先看公开教程和资源，会比先留下一个还没接好的表单更有用。'}
+          ? `还有 ${upcomingCount} 门课程在继续筹备中。现在更适合先把公开文章和资源吃透，再决定后面要不要继续跟进。`
+            : '课程还在继续整理中。先看公开文章和资源，会比先留下一个模糊的学习意向更有用。'}
         </p>
         <a href="/tutorials" class="btn-primary">
-          先看教程
+          先看文章
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>
@@ -73,8 +73,8 @@ const upcomingCount = courses.filter((item) => item.status === '即将上线').l
 
   <SubscribePanel
     compact
-    title="课程先承接方向，不急着卖"
-    description="等真实交付准备好之前，这一页先负责说明课程会解决什么问题；联系入口和后续更新统一放在单独页面里。"
+    title="课程仍在验证，不急着卖"
+    description="如果某个模块正好对应你的真实卡点，可以带着问题来聊；如果只是想泛泛学习，先看公开内容更合适。"
     primaryActionHref="/subscribe"
     primaryActionLabel="看联系与更新"
     secondaryActionHref="/resources"

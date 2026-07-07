@@ -8,14 +8,7 @@ type Props = {
 };
 
 const { item, index, simplified = false } = Astro.props;
-const isPaidCourse = /^[¥￥]/.test(item.price);
-
-const badgeClass =
-  item.status === '热门'
-    ? 'badge-popular'
-    : item.status === '新课'
-      ? 'badge-new'
-      : 'badge-coming';
+const badgeClass = 'badge-coming';
 ---
 
 <a class="course-card" href={`/courses/${item.slug}/`} data-reveal>
@@ -25,9 +18,8 @@ const badgeClass =
   <p class="course-desc">{item.summary}</p>
   <div class="course-footer">
     <div class="course-price">
-      {simplified ? '课程方向' : item.price}
-      {!simplified && isPaidCourse && <span> / 永久</span>}
+      {simplified ? '验证中' : item.price}
     </div>
-    <div class="course-meta">{simplified ? '暂不开放购买' : item.lessons}</div>
+    <div class="course-meta">{simplified ? '未开放购买' : item.lessons}</div>
   </div>
 </a>

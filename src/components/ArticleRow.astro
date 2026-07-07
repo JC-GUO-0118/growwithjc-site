@@ -7,9 +7,24 @@ type Props = {
 };
 
 const { item, index } = Astro.props;
+
+const searchAliases = [
+  item.title.includes('结账') || item.relatedResources.some((resource) => resource.includes('checkout'))
+    ? 'checkout guest checkout cart payment'
+    : '',
+  item.category === 'cro' ? 'conversion cro ux' : '',
+  item.category === 'edm' ? 'email flow retention edm' : '',
+  item.category === 'shopify' ? 'shopify store setup' : '',
+].join(' ');
 ---
 
-<a class="article-row" href={`/tutorials/${item.slug}/`} data-reveal data-category={item.category}>
+<a
+  class="article-row"
+  href={`/tutorials/${item.slug}/`}
+  data-reveal
+  data-category={item.category}
+  data-search={`${item.title} ${item.excerpt} ${item.categoryLabel} ${item.seriesLabel ?? ''} ${item.tags.join(' ')} ${item.relatedResources.join(' ')} ${searchAliases}`}
+>
   <div class="article-num">{String(index + 1).padStart(2, '0')}</div>
   <div class="article-main">
     <div class="article-tag-row">

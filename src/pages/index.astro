@@ -1,100 +1,190 @@
 ---
-import ArticleRow from '../components/ArticleRow.astro';
-import HeroBlock from '../components/HeroBlock.astro';
-import ResourceCard from '../components/ResourceCard.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import SubscribePanel from '../components/SubscribePanel.astro';
-import { getHomeTutorialHighlights, getResourceEntries, toResourceItem } from '../data/content';
+import { getResourceEntries, getTutorialEntries, toResourceItem, toTutorialItem } from '../data/content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const tutorials = await getHomeTutorialHighlights(3);
-const resources = (await getResourceEntries()).map(toResourceItem);
+const tutorials = (await getTutorialEntries()).map(toTutorialItem);
+const resources = (await getResourceEntries()).map(toResourceItem).slice(0, 6);
+
+const featuredArticleSlugs = [
+  'traffic-is-not-the-problem',
+  'cro-diagnosis-before-action',
+  'when-to-start-edm',
+  'shopify-checkout-mistakes',
+];
+
+const featuredArticles = tutorials
+  .filter((item) => featuredArticleSlugs.includes(item.slug))
+  .slice(0, 4);
+
+const usageSteps = [
+  ['01', '有具体问题', '直接从左侧目录或知识地图进入对应主题，每篇笔记尽量讲透一个判断。'],
+  ['02', '想系统读', '先按“流量、Feed、页面、留存、AI 工作流”的顺序看问题域。'],
+  ['03', '问题现场', '去资源页拿速查卡、优先级矩阵和检查清单，回到自己的站点复查。'],
+];
+
+const knowledgeDomains = [
+  {
+    code: 'A',
+    title: '广告投放',
+    href: '/tutorials?query=Google%20Ads',
+    body: '账户架构、PMax、Shopping Feed、出价与预算，先搭对结构，再谈优化。',
+    meta: 'Google Ads / GMC / Feed',
+  },
+  {
+    code: 'B',
+    title: '建站与转化',
+    href: '/tutorials?category=cro',
+    body: '从结账往回修：Checkout、Cart、产品页、首页，顺序错了都白干。',
+    meta: 'CRO / UX / Checkout',
+  },
+  {
+    code: 'C',
+    title: '流量与营销',
+    href: '/tutorials?category=edm',
+    body: 'SEO、EDM、内容与社媒，送达率先于打开率，触达先于创意。',
+    meta: 'EDM / SEO / Content',
+  },
+  {
+    code: 'D',
+    title: '商业经营',
+    href: '/tutorials?category=strategy',
+    body: '定价、选品、品牌与团队。核心信念只有一条：利润优于规模。',
+    meta: 'Pricing / Brand / Team',
+  },
+  {
+    code: 'E',
+    title: 'AI 与工作流',
+    href: '/resources',
+    body: '把 AI 接进真实流程：Feed 优化、页面 QA、知识沉淀，而不是聊工具。',
+    meta: 'Claude / MCP / Automation',
+  },
+];
+
+const judgments = [
+  ['“转化差”不是一个问题，是四层问题。', '先判断卡在哪一层，再动手。'],
+  ['送达率先于打开率。', '投递质量不过关，标题写出花也没用。'],
+  ['AI 是放大器。', '让它做对的事，放大一百倍；做错的事，错得更快。'],
+];
 ---
 
 <BaseLayout
-  title="JC 的增长笔记"
-  description="一个围绕 Shopify 运营、EDM 自动化、CRO 和增长策略的中文内容站。"
+  title="JC 独立站笔记｜公开作业本"
+  description="JC 的公开作业本，记录 Shopify 独立站、广告、Feed、CRO、EDM 和 AI 工作流里的真实判断。"
+  pageClass="doc-home"
 >
-  <HeroBlock
-    eyebrow="Shopify · EDM · Conversion"
-    title="跨境电商"
-    accent="增长"
-    subtitle="把踩过的坑，整理成可复用的方法"
-    description="围绕 Shopify 运营、邮件自动化和转化率优化，分享判断逻辑、执行顺序和真正能重复使用的动作。"
-    primaryHref="/tutorials"
-    primaryLabel="先看教程"
-    secondaryHref="/resources"
-    secondaryLabel="进入资源库"
-  />
+  <div class="doc-reading-grid">
+    <article class="doc-article">
+      <header class="doc-page-head" id="top" data-reveal>
+        <p class="doc-kicker">PUBLIC NOTEBOOK · 公开知识库</p>
+        <h1>JC 独立站笔记之开门见山</h1>
+        <p>
+          做了七年独立站，我把作业本摊开了。广告投放、页面转化、邮件触达、AI 工作流，每一条笔记都来自真实运营：烧过的预算、改过的页面、跑通的流程。
+        </p>
+      </header>
 
-  <section class="section-wrap">
-    <div class="shell">
-      <SectionHeading
-        label="Tutorials"
-        title="先看两条主线"
-        light="EDM 和 CRO 都先从系列开头进入"
-        actionHref="/tutorials"
-        actionLabel="全部教程"
-      />
-      <div class="articles-list">
-        {tutorials.map((item, index) => <ArticleRow item={item} index={index} />)}
-      </div>
-    </div>
-  </section>
+      <section class="doc-section" id="about" data-reveal>
+        <h2>关于本站</h2>
+        <p>
+          这里不是把咨询包装成大课，而是把独立站运营里反复出现的问题整理成文章、清单和可回看的判断。不贩卖焦虑，只沉淀判断。
+        </p>
+        <ul class="doc-bullet-list">
+          <li>Google Ads 账户架构、PMax、Shopping Feed 与出价预算。</li>
+          <li>转化率优化、结账流程、产品页结构和页面信任。</li>
+          <li>EDM、SEO、定价策略，以及把 AI 接进真实运营流程。</li>
+        </ul>
+      </section>
 
-  <section class="section-wrap">
-    <div class="shell">
-      <SectionHeading
-        label="Resources"
-        title="精选资源"
-        light="框架、清单与模板"
-        actionHref="/resources"
-        actionLabel="进入资源页"
-      />
-      <div class="resource-grid">
-        {resources.map((item) => <ResourceCard item={item} />)}
-      </div>
-    </div>
-  </section>
+      <section class="doc-section" id="usage" data-reveal>
+        <h2>怎么用这个站</h2>
+        <div class="doc-step-list">
+          {usageSteps.map(([index, title, body]) => (
+            <div>
+              <span>{index}</span>
+              <p>
+                <strong>{title}</strong>
+                {body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-  <section class="about-section section-wrap">
-    <div class="shell">
-      <SectionHeading
-        label="About"
-        title="我是 JC"
-        light="做 Shopify 独立站增长运营"
-        actionHref="/about"
-        actionLabel="了解更多关于我"
-      />
-      <div class="content-grid" data-reveal>
-        <article class="content-card">
-          <p>我是 JC，做 Shopify 独立站增长运营。</p>
-          <p>这个站记录我在 EDM、CRO 和 Shopify 运营上的实战经验，只写自己验证过的方法。</p>
-        </article>
-        <article class="content-card">
-          <h3>你可以在这里找到什么？</h3>
-          <p>教程负责拆问题，资源负责给框架，联系与更新页负责把后续入口统一收起来。</p>
-          <a href="/about" class="resource-link">
-            了解更多关于我 <span aria-hidden="true">&rarr;</span>
-          </a>
-        </article>
-      </div>
-      <div class="bundle-strip" data-reveal>
-        <p>先通过公开内容判断是不是对口，再去“联系与更新”页收好后续入口，不再把死掉的邮箱表单摆在最前面。</p>
-        <a href="/subscribe" class="btn-primary">
-          看联系入口
-          <span aria-hidden="true">&rarr;</span>
-        </a>
-      </div>
-    </div>
-  </section>
+      <section class="doc-section" id="map" data-reveal>
+        <div class="doc-section-title-row">
+          <h2>知识地图</h2>
+          <a href="/tutorials">进入知识库</a>
+        </div>
+        <div class="doc-index-list">
+          {knowledgeDomains.map((domain) => (
+            <a href={domain.href}>
+              <span>{domain.code}</span>
+              <div>
+                <h3>{domain.title}</h3>
+                <p>{domain.body}</p>
+                <small>{domain.meta}</small>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
 
-  <SubscribePanel
-    title="先把联系和更新收在一个地方"
-    description="这里不再用假表单拦你留邮箱。先看教程、拿资源，再决定要不要继续跟进后续更新。"
-    primaryActionHref="/subscribe"
-    primaryActionLabel="看联系与更新"
-    secondaryActionHref="/resources"
-    secondaryActionLabel="先收资源"
-  />
+      <section class="doc-section" id="cards" data-reveal>
+        <div class="doc-section-title-row">
+          <h2>速查卡</h2>
+          <a href="/resources">全部资源</a>
+        </div>
+        <div class="doc-link-list">
+          {resources.map((item) => (
+            <a href={item.href}>
+              <span>{item.typeLabel}</span>
+              <strong>{item.title}</strong>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="doc-section" id="judgments" data-reveal>
+        <h2>几条核心判断</h2>
+        <div class="doc-quote-list">
+          {judgments.map(([title, body]) => (
+            <blockquote>
+              <p>{title}</p>
+              <cite>{body}</cite>
+            </blockquote>
+          ))}
+        </div>
+      </section>
+
+      <section class="doc-section" id="writing" data-reveal>
+        <div class="doc-section-title-row">
+          <h2>先看公开样本</h2>
+          <a href="/tutorials">全部文章</a>
+        </div>
+        <div class="doc-featured-list">
+          {featuredArticles.map((item) => (
+            <a href={`/tutorials/${item.slug}/`}>
+              <span>{item.categoryLabel}</span>
+              <strong>{item.title}</strong>
+              <small>{item.readTime}</small>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="doc-section doc-final-note" id="contact" data-reveal>
+        <p>如果你正在做 Shopify 独立站，带着站点阶段、已经做过的动作和一个具体问题来，会比泛泛问“怎么增长”有效得多。</p>
+        <a class="doc-primary-link" href="/subscribe">看联系与更新</a>
+      </section>
+    </article>
+
+    <aside class="page-toc" aria-label="本页目录">
+      <strong>本页目录</strong>
+      <a href="#about">关于本站</a>
+      <a href="#usage">怎么用这个站</a>
+      <a href="#map">知识地图</a>
+      <a href="#cards">速查卡</a>
+      <a href="#judgments">核心判断</a>
+      <a href="#writing">公开样本</a>
+    </aside>
+  </div>
 </BaseLayout>

@@ -23,7 +23,7 @@ const ctaLabel = item.status === 'preview' ? '想先拿到？看联系入口' : 
   {item.statusLabel && <div class="resource-note">{item.statusLabel}</div>}
   {relatedTutorials.length > 0 && (
     <div class="resource-related">
-      <span>相关教程</span>
+      <span>相关文章</span>
       <div class="resource-related-links">
         {relatedTutorials.map((tutorial) => (
           <a href={`/tutorials/${tutorial.slug}/`}>{tutorial.title}</a>

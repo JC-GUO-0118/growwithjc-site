@@ -20,16 +20,16 @@ const resourceGroups = resourceTypeOrder
   .filter((group) => group.items.length > 0);
 ---
 
-<BaseLayout title="资源 | JC 的增长笔记" description="资源页，展示 SOP、模板、清单和工具栈。">
-  <section class="page-hero" data-word="Tools," id="resources-top">
+<BaseLayout title="速查卡 | JC 独立站笔记" description="把独立站增长文章里的判断整理成 SOP、模板、清单和工具栈。">
+  <section class="page-hero doc-library-hero" data-word="Tools," id="resources-top">
     <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">Resources</div>
+      <div class="page-intro-eyebrow">Quick Reference</div>
       <h1>
-        资源库
-        <span class="light">把方法整理成可收藏、可复用的框架</span>
+        速查卡
+        <span class="light">把文章里的判断变成可复查的动作</span>
       </h1>
       <p class="page-intro">
-        资源页负责把 SOP、模板、清单和工具栈拆出来，让内容不只停留在“看过一篇文章”，而是真能回头复用。
+        这里放 SOP、模板、清单和速查卡。它们不替你下结论，只帮你把“到底该查什么、先改哪里、怎么复盘”这几件事留下来。
       </p>
     </div>
   </section>
@@ -43,7 +43,7 @@ const resourceGroups = resourceTypeOrder
         ))}
       </div>
 
-      <SectionHeading label="Curated" title="首批资源入口" light="先把框架亮出来" />
+      <SectionHeading label="Curated" title="可复查的执行框架" light="先把最常用的判断工具亮出来" />
       {resourceGroups.map((group) => (
         <section class="resource-group" id={`group-${group.type}`}>
           <div class="section-top" data-reveal>
@@ -70,12 +70,12 @@ const resourceGroups = resourceTypeOrder
 
       <div class="content-grid" style="margin-top: 2rem;" data-reveal>
         <article class="content-card">
-          <h3>免费层</h3>
-          <p>先展示结构、判断逻辑和轻量版速查，让用户在公开内容阶段就能拿走一些真正有用的东西。</p>
+          <h3>现在可用</h3>
+          <p>CRO 优先级矩阵、结账检查、买家旅程邮件、A/B 测试记录这些轻量资源，先服务于复查和自检。</p>
         </article>
         <article class="content-card">
-          <h3>进阶层</h3>
-          <p>更完整的执行模板、下载包和配套课程会留在后面分层开放，而不是一开始就把所有内容堆在一起。</p>
+          <h3>还在补的部分</h3>
+          <p>Google Ads / Feed / GMC、AI 工作流和 SEO/GEO 的清单会从真实问题里继续整理，不先凑满分类。</p>
         </article>
       </div>
     </div>
@@ -83,11 +83,11 @@ const resourceGroups = resourceTypeOrder
 
   <SubscribePanel
     compact
-    title="资源先看结构，联系入口统一后补"
-    description="资源页先负责把可复用框架亮出来；真实私域入口补齐后，也会统一从“联系与更新”页往下承接。"
+    title="先拿清单复查，再决定要不要继续聊"
+    description="如果你已经能用清单说清楚自己卡在哪一层，再进入咨询会比泛泛问“怎么增长”有效得多。"
     primaryActionHref="/subscribe"
     primaryActionLabel="看联系与更新"
     secondaryActionHref="/tutorials"
-    secondaryActionLabel="回到教程"
+    secondaryActionLabel="回到文章"
   />
 </BaseLayout>

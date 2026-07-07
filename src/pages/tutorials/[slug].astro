@@ -27,87 +27,80 @@ const resourceMap = new Map(resourceEntries.map((resource) => [resource.id, reso
 const relatedResources = entry.data.relatedResources
   .map((id) => resourceMap.get(id))
   .filter((resource): resource is (typeof resourceEntries)[number] => Boolean(resource));
+
+const seriesTitle = seriesContext?.meta.title ?? categoryLabel;
+const lessonIndex = seriesContext ? seriesContext.index + 1 : 1;
+const lessonTotal = seriesContext ? seriesContext.total : 1;
+const progressLabel = seriesContext ? `${lessonIndex}/${lessonTotal} 篇` : '专题阅读';
+const evidenceScopeByCategory = {
+  edm: '邮箱收集、Flow、信誉、分层和复盘记录',
+  cro: '页面说服、信任信息、加购路径和结账摩擦',
+  shopify: '后台配置、政策页、商品页、支付和履约路径',
+  strategy: '流量来源、页面承接、数据口径和下一步优先级',
+} as const;
+const evidenceScope = evidenceScopeByCategory[entry.data.category];
 ---
 
-<BaseLayout title={`${entry.data.title} | 教程 | JC 的增长笔记`} description={entry.data.excerpt}>
-  <section class="page-hero" data-word="Read,">
-    <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">{categoryLabel}</div>
-      <h1>
-        {entry.data.title}
-        <span class="light">{entry.data.readTime}</span>
-      </h1>
-      <p class="page-intro">{entry.data.excerpt}</p>
-    </div>
-  </section>
+<BaseLayout
+  title={`${entry.data.title} | 知识库 | JC 独立站笔记`}
+  description={entry.data.excerpt}
+  pageClass="tutorial-page doc-post-page"
+>
+  <div class="doc-post-grid">
+    <article class="doc-article doc-post" data-reveal>
+      <header class="doc-page-head doc-post-head">
+        <p class="doc-kicker">教程系列 / {seriesTitle}</p>
+        <h1>{entry.data.title}</h1>
+        <p>{entry.data.excerpt}</p>
+        <div class="doc-meta-row" aria-label="文章信息">
+          <span>{categoryLabel}</span>
+          <span>{entry.data.readTime}</span>
+          <span>{seriesContext ? `第 ${lessonIndex} 篇` : '专题文章'}</span>
+          <span>{publishedLabel}</span>
+        </div>
+      </header>
 
-  <section class="section-wrap spacer-top">
-    <div class="shell">
-      <div class="post-layout">
-        <article class="post-article" data-reveal>
-          <div class="post-meta-row">
-            <span>教程详情</span>
-            <span>{seriesContext ? `${seriesContext.meta.label} · 第 ${seriesContext.index + 1} 篇` : categoryLabel}</span>
-          </div>
-          <div class="post-prose">
-            <Content />
-          </div>
-        </article>
+      <section class="doc-reading-note" aria-label="阅读提示">
+        <div>
+          <span>TL;DR</span>
+          <p>先把本篇问题写成一句话，再确认它影响的是流量、Feed、页面、结账、EDM 还是数据复盘。</p>
+        </div>
+        <div>
+          <span>证据范围</span>
+          <p>围绕{evidenceScope}留下证据，再用正文里的判断条件决定下一步。</p>
+        </div>
+      </section>
 
-        <aside class="post-aside" data-reveal>
-          <div class="post-side-card">
-            <div class="section-label">阅读提示</div>
-            <ul class="post-list">
-              <li>主题：{categoryLabel}</li>
-              {seriesContext && (
-                <li>
-                  系列：{seriesContext.meta.label} · 第 {seriesContext.index + 1} / {seriesContext.total} 篇
-                </li>
-              )}
-              <li>阅读时长：{entry.data.readTime}</li>
-              <li>发布时间：{publishedLabel}</li>
-              {entry.data.tags.length > 0 && <li>标签：{entry.data.tags.join(' / ')}</li>}
-            </ul>
-          </div>
-
-          {relatedResources.length > 0 && (
-            <div class="post-side-card">
-              <div class="section-label">相关资源</div>
-              <ul class="post-list">
-                {relatedResources.map((resource) => (
-                  <li>
-                    <a href={`/resources#${resource.id}`}>{resource.data.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div class="post-side-card">
-            <div class="section-label">下一步</div>
-            <p>
-              {seriesContext?.next
-                ? '这一篇看完后，最适合继续按系列顺序往下读，再去资源页拿对应清单。'
-                : '如果这个系列已经看到这里了，下一步更适合去资源页拿模板和清单，再收好后续入口。'}
-            </p>
-            <ul class="post-list">
-              {seriesContext?.next && (
-                <li>
-                  <a href={`/tutorials/${seriesContext.next.slug}/`}>继续看下一篇</a>
-                </li>
-              )}
-              <li>
-                <a href="/resources">去资源页拿执行框架</a>
-              </li>
-              <li>
-                <a href="/subscribe">看联系与更新</a>
-              </li>
-            </ul>
-          </div>
-        </aside>
+      <div class="post-prose">
+        <Content />
       </div>
-    </div>
-  </section>
+
+      {seriesContext?.next && (
+        <nav class="doc-next-link" aria-label="下一篇">
+          <span>继续阅读</span>
+          <a href={`/tutorials/${seriesContext.next.slug}/`}>{seriesContext.next.title}</a>
+        </nav>
+      )}
+    </article>
+
+    <aside class="page-toc post-toc" aria-label="阅读信息">
+      <strong>阅读信息</strong>
+      <span>当前进度：{progressLabel}</span>
+      <span>主题：{categoryLabel}</span>
+      {entry.data.tags.length > 0 && <span>标签：{entry.data.tags.join(' / ')}</span>}
+      <a href="/tutorials">返回知识库</a>
+      <a href="/resources">查看速查卡</a>
+
+      {relatedResources.length > 0 && (
+        <div class="toc-group">
+          <strong>相关资源</strong>
+          {relatedResources.map((resource) => (
+            <a href={`/resources#${resource.id}`}>{resource.data.title}</a>
+          ))}
+        </div>
+      )}
+    </aside>
+  </div>
 
   <ArticleFooterCTA
     currentSlug={entry.id}

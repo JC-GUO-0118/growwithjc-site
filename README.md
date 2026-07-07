@@ -31,7 +31,7 @@ npm run preview
 
 ## 内容位置
 
-- 教程：`src/content/tutorials`
+- 文章：`src/content/tutorials`
 - 资源：`src/content/resources`
 - 课程：`src/content/courses`
 - 站点配置：`src/data/site.ts`
@@ -44,7 +44,7 @@ npm run preview
   - `astro.config.mjs`
   - `vercel.json`
   - `public/robots.txt`
-- 教程详情页顶部已经有页面标题，Markdown 正文里即使保留 `# 一级标题`，页面也会自动隐藏正文首个重复 `h1`
+- 文章详情页顶部已经有页面标题，Markdown 正文里即使保留 `# 一级标题`，页面也会自动隐藏正文首个重复 `h1`
 
 ## 当前已完成的站点基础
 

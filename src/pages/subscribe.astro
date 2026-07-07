@@ -5,16 +5,16 @@ import SubscribePanel from '../components/SubscribePanel.astro';
 import { aboutActions, aboutContactNotes, contactHub } from '../data/site';
 ---
 
-<BaseLayout title="联系与更新 | JC 的增长笔记" description="统一承接联系入口、更新方式和后续内容路径。">
-  <section class="page-hero" data-word="Reach,">
+<BaseLayout title="联系/咨询 | JC 独立站笔记" description="如果你正在做 Shopify 独立站，可以带着站点阶段、已做动作和具体问题来联系。">
+  <section class="page-hero doc-library-hero" data-word="Reach,">
     <div class="shell" data-reveal>
       <div class="page-intro-eyebrow">Contact</div>
       <h1>
-        联系与更新
-        <span class="light">把入口放在一个地方，而不是全站堆假表单</span>
+        联系/咨询
+        <span class="light">先把问题说具体</span>
       </h1>
       <p class="page-intro">
-        这一页先统一承接联系说明和后续更新方式。邮件提醒可以保留，但它不该继续冒充网站里唯一、而且已经可用的主 CTA。
+        如果你正在做 Shopify 独立站，最有效的开场不是“想系统学一下”，而是说清楚你现在的阶段、卡点、已经做过什么，以及想先解决哪个结果。
       </p>
     </div>
   </section>
@@ -32,7 +32,7 @@ import { aboutActions, aboutContactNotes, contactHub } from '../data/site';
 
   <section class="section-wrap spacer-top">
     <div class="shell">
-      <SectionHeading label="Now" title="当前建议的使用方式" light="先把路径走顺，再补真实私域链接" />
+      <SectionHeading label="Now" title="当前建议的使用方式" light="问题越具体，诊断越有效" />
       <div class="content-grid" data-reveal>
         {aboutContactNotes.map((item) => (
           <article class="content-card">
@@ -42,7 +42,7 @@ import { aboutActions, aboutContactNotes, contactHub } from '../data/site';
       </div>
 
       <div class="bundle-strip" data-reveal>
-        <p>如果你现在只是想判断内容是不是对口，最有效的方式仍然是先看教程系列，再去资源页拿对应框架。</p>
+        <p>如果你现在只是想判断内容是不是对口，先看文章系列，再去资源页拿对应框架；如果要联系，尽量带着一个具体问题来。</p>
         <div class="hero-actions">
           {aboutActions.map((item) => (
             <a href={item.href} class={item.href === '/subscribe' ? 'btn-text' : 'btn-primary'}>

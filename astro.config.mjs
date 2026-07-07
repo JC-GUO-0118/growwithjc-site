@@ -8,5 +8,8 @@ const site = 'https://www.growwithjc.com';
 export default defineConfig({
   output: 'static',
   site,
+  devToolbar: {
+    enabled: false,
+  },
   integrations: [sitemap()],
 });

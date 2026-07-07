@@ -15,9 +15,7 @@ export type CourseEntry = CollectionEntry<'courses'>;
 export type ResourceEntry = CollectionEntry<'resources'>;
 
 const courseStatusOrder = {
-  热门: 0,
-  新课: 1,
-  即将上线: 2,
+  即将上线: 0,
 } as const;
 
 const standaloneTutorialGroup = {
@@ -69,6 +67,8 @@ export function toTutorialItem(entry: TutorialEntry): TutorialItem {
     excerpt: entry.data.excerpt,
     readTime: entry.data.readTime,
     publishedAt: entry.data.publishedAt,
+    tags: entry.data.tags,
+    relatedResources: entry.data.relatedResources,
   };
 }
 
