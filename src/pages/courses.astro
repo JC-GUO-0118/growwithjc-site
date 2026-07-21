@@ -10,7 +10,7 @@ const courses = (await getCourseEntries()).map(toCourseItem);
 const upcomingCount = courses.filter((item) => item.status === '即将上线').length;
 ---
 
-<BaseLayout title="模块总览 | JC 独立站笔记" description="课程模块仍在验证中，当前只说明可能沉淀的方向、适合人群和边界。">
+<BaseLayout title="模块总览 | JC 独立站笔记" description="课程模块暂不作为公开主线。" robots="noindex,follow">
   <section class="page-hero doc-library-hero" data-word="Learn,">
     <div class="shell" data-reveal>
       <div class="page-intro-eyebrow">Modules</div>

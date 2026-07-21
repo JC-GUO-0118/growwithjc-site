@@ -9,12 +9,16 @@ type Props = {
   title?: string;
   description?: string;
   pageClass?: string;
+  ogType?: 'website' | 'article';
+  robots?: 'index,follow' | 'noindex,follow';
 };
 
 const {
   title = siteMeta.title,
   description = siteMeta.description,
   pageClass = '',
+  ogType = 'website',
+  robots = 'index,follow',
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -28,12 +32,14 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site) : Astro.url;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content={robots} />
+    <meta name="author" content="JC" />
     <meta name="theme-color" content="#ffffff" />
+    <meta property="og:locale" content="zh_CN" />
     <meta property="og:site_name" content={siteMeta.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl.href} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
@@ -53,6 +59,8 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site) : Astro.url;
     <script is:inline>
       const root = document.documentElement;
       const body = document.body;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
       requestAnimationFrame(() => {
         body.classList.add('is-live');
@@ -62,16 +70,28 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site) : Astro.url;
       const header = document.querySelector('[data-site-header]');
 
       if (navToggle && header) {
-        navToggle.addEventListener('click', () => {
-          const isOpen = header.classList.toggle('is-nav-open');
+        const setNavOpen = (isOpen) => {
+          header.classList.toggle('is-nav-open', isOpen);
           navToggle.setAttribute('aria-expanded', String(isOpen));
+          navToggle.setAttribute('aria-label', isOpen ? '关闭导航' : '打开导航');
+          navToggle.textContent = isOpen ? '关闭' : '菜单';
+        };
+
+        navToggle.addEventListener('click', () => {
+          setNavOpen(!header.classList.contains('is-nav-open'));
         });
 
         header.querySelectorAll('a').forEach((link) => {
           link.addEventListener('click', () => {
-            header.classList.remove('is-nav-open');
-            navToggle.setAttribute('aria-expanded', 'false');
+            setNavOpen(false);
           });
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && header.classList.contains('is-nav-open')) {
+            setNavOpen(false);
+            navToggle.focus();
+          }
         });
       }
 
@@ -86,7 +106,9 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site) : Astro.url;
         });
       };
 
-      if ('IntersectionObserver' in window && revealItems.length) {
+      if (reduceMotion) {
+        revealItems.forEach((item) => item.classList.add('is-visible'));
+      } else if ('IntersectionObserver' in window && revealItems.length) {
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -106,32 +128,39 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site) : Astro.url;
       }
 
       const scenes = Array.from(document.querySelectorAll('[data-motion-scene]'));
-      if (scenes.length) {
+      if (scenes.length && !reduceMotion) {
+        let scrollFrame = 0;
         const updateScroll = () => {
-          const scroll = Math.min(window.scrollY, 900);
-          root.style.setProperty('--scroll-shift', `${scroll * -0.035}px`);
+          if (scrollFrame) return;
+          scrollFrame = requestAnimationFrame(() => {
+            const scroll = Math.min(window.scrollY, 900);
+            root.style.setProperty('--scroll-shift', `${scroll * -0.035}px`);
+            scrollFrame = 0;
+          });
         };
 
         updateScroll();
         window.addEventListener('scroll', updateScroll, { passive: true });
 
-        scenes.forEach((scene) => {
-          const moveScene = (event) => {
-            const rect = scene.getBoundingClientRect();
-            const px = ((event.clientX - rect.left) / rect.width - 0.5) * 28;
-            const py = ((event.clientY - rect.top) / rect.height - 0.5) * 22;
-            scene.style.setProperty('--scene-x', `${px}px`);
-            scene.style.setProperty('--scene-y', `${py}px`);
-          };
+        if (finePointer) {
+          scenes.forEach((scene) => {
+            const moveScene = (event) => {
+              const rect = scene.getBoundingClientRect();
+              const px = ((event.clientX - rect.left) / rect.width - 0.5) * 28;
+              const py = ((event.clientY - rect.top) / rect.height - 0.5) * 22;
+              scene.style.setProperty('--scene-x', `${px}px`);
+              scene.style.setProperty('--scene-y', `${py}px`);
+            };
 
-          const resetScene = () => {
-            scene.style.setProperty('--scene-x', '0px');
-            scene.style.setProperty('--scene-y', '0px');
-          };
+            const resetScene = () => {
+              scene.style.setProperty('--scene-x', '0px');
+              scene.style.setProperty('--scene-y', '0px');
+            };
 
-          scene.addEventListener('pointermove', moveScene);
-          scene.addEventListener('pointerleave', resetScene);
-        });
+            scene.addEventListener('pointermove', moveScene);
+            scene.addEventListener('pointerleave', resetScene);
+          });
+        }
       }
     </script>
   </body>

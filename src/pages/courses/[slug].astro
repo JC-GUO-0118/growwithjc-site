@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import SubscribePanel from '../../components/SubscribePanel.astro';
+import { getCourseEntries } from '../../data/content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('courses');
+  const entries = await getCourseEntries();
   return entries.map((entry) => ({
     params: { slug: entry.id },
     props: { entry },
@@ -15,7 +16,7 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<BaseLayout title={`${entry.data.title} | 模块总览 | JC 独立站笔记`} description={entry.data.summary}>
+<BaseLayout title={`${entry.data.title} | 模块总览 | JC 独立站笔记`} description={entry.data.summary} robots="noindex,follow">
   <section class="page-hero doc-library-hero" data-word="Learn,">
     <div class="shell" data-reveal>
       <div class="page-intro-eyebrow">验证中的模块</div>

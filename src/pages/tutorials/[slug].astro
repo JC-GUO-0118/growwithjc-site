@@ -2,7 +2,13 @@
 import { getCollection, render } from 'astro:content';
 import ArticleFooterCTA from '../../components/ArticleFooterCTA.astro';
 import { getTutorialEntries, getTutorialSeriesContext } from '../../data/content';
-import { tutorialCategoryLabels } from '../../data/site';
+import {
+  tutorialCategoryLabels,
+  tutorialContentTypeLabels,
+  tutorialCategoryResources,
+  tutorialEvidenceLabels,
+  tutorialFreshnessLabels,
+} from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
@@ -21,42 +27,87 @@ const publishedLabel = new Intl.DateTimeFormat('zh-CN', {
   month: 'long',
   day: 'numeric',
 }).format(entry.data.publishedAt);
+const updatedLabel = entry.data.updatedAt
+  ? new Intl.DateTimeFormat('zh-CN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(entry.data.updatedAt)
+  : publishedLabel;
 const seriesContext = await getTutorialSeriesContext(entry.id);
 const resourceEntries = await getCollection('resources');
 const resourceMap = new Map(resourceEntries.map((resource) => [resource.id, resource]));
-const relatedResources = entry.data.relatedResources
+const effectiveRelatedResourceIds = [
+  ...new Set([
+    ...entry.data.relatedResources,
+    ...(tutorialCategoryResources[entry.data.category] ?? []),
+  ]),
+];
+const relatedResources = effectiveRelatedResourceIds
   .map((id) => resourceMap.get(id))
   .filter((resource): resource is (typeof resourceEntries)[number] => Boolean(resource));
 
 const seriesTitle = seriesContext?.meta.title ?? categoryLabel;
 const lessonIndex = seriesContext ? seriesContext.index + 1 : 1;
 const lessonTotal = seriesContext ? seriesContext.total : 1;
-const progressLabel = seriesContext ? `${lessonIndex}/${lessonTotal} 篇` : '专题阅读';
+const progressLabel = seriesContext
+  ? `${lessonIndex}/${lessonTotal} 篇`
+  : tutorialContentTypeLabels[entry.data.contentType];
 const evidenceScopeByCategory = {
+  ads: '业务目标、查询路由、预算约束、落地页承接和利润口径',
+  'feed-gmc': '商品字段、网站事实、诊断状态、审核反馈和广告理解',
+  measurement: '事件触发、参数、去重、Consent、归因和平台回读',
   edm: '邮箱收集、Flow、信誉、分层和复盘记录',
   cro: '页面说服、信任信息、加购路径和结账摩擦',
+  'ai-workflow': '任务输入、权限边界、执行日志、回读结果和人工闸门',
+  'seo-geo': '抓取、索引、实体事实、主题关系和引用可验证性',
+  operations: '毛利、退款、履约、现金流、风险和停止条件',
   shopify: '后台配置、政策页、商品页、支付和履约路径',
   strategy: '流量来源、页面承接、数据口径和下一步优先级',
 } as const;
 const evidenceScope = evidenceScopeByCategory[entry.data.category];
+const canonicalUrl = Astro.site
+  ? new URL(`/tutorials/${entry.id}/`, Astro.site).href
+  : Astro.url.href;
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.excerpt,
+  datePublished: entry.data.publishedAt.toISOString(),
+  dateModified: (entry.data.updatedAt ?? entry.data.publishedAt).toISOString(),
+  inLanguage: 'zh-CN',
+  mainEntityOfPage: canonicalUrl,
+  author: { '@type': 'Person', name: 'JC' },
+  publisher: { '@type': 'Person', name: 'JC' },
+  articleSection: categoryLabel,
+  keywords: entry.data.tags.join(', '),
+};
 ---
 
 <BaseLayout
   title={`${entry.data.title} | 知识库 | JC 独立站笔记`}
   description={entry.data.excerpt}
   pageClass="tutorial-page doc-post-page"
+  ogType="article"
 >
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
   <div class="doc-post-grid">
     <article class="doc-article doc-post" data-reveal>
       <header class="doc-page-head doc-post-head">
-        <p class="doc-kicker">教程系列 / {seriesTitle}</p>
+        <nav class="article-breadcrumbs" aria-label="面包屑">
+          <a href="/tutorials">知识库</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/topics/${entry.data.category}`}>{seriesTitle}</a>
+        </nav>
+        <p class="doc-kicker">{tutorialContentTypeLabels[entry.data.contentType]} / {entry.data.pillar}</p>
         <h1>{entry.data.title}</h1>
         <p>{entry.data.excerpt}</p>
         <div class="doc-meta-row" aria-label="文章信息">
           <span>{categoryLabel}</span>
           <span>{entry.data.readTime}</span>
-          <span>{seriesContext ? `第 ${lessonIndex} 篇` : '专题文章'}</span>
-          <span>{publishedLabel}</span>
+          <span>{tutorialEvidenceLabels[entry.data.evidenceType]}</span>
+          <span>更新于 {updatedLabel}</span>
         </div>
       </header>
 
@@ -66,10 +117,16 @@ const evidenceScope = evidenceScopeByCategory[entry.data.category];
           <p>先把本篇问题写成一句话，再确认它影响的是流量、Feed、页面、结账、EDM 还是数据复盘。</p>
         </div>
         <div>
-          <span>证据范围</span>
-          <p>围绕{evidenceScope}留下证据，再用正文里的判断条件决定下一步。</p>
+          <span>{tutorialEvidenceLabels[entry.data.evidenceType]}</span>
+          <p>围绕{evidenceScope}留下证据；{tutorialFreshnessLabels[entry.data.freshness]}。</p>
         </div>
       </section>
+
+      {entry.data.evidenceType === 'composite-case' && (
+        <p class="article-boundary-note">
+          本文是复合场景，不对应任何单一项目；名称、顺序和示意数据均已重组。
+        </p>
+      )}
 
       <div class="post-prose">
         <Content />
@@ -87,6 +144,8 @@ const evidenceScope = evidenceScopeByCategory[entry.data.category];
       <strong>阅读信息</strong>
       <span>当前进度：{progressLabel}</span>
       <span>主题：{categoryLabel}</span>
+      <span>证据：{tutorialEvidenceLabels[entry.data.evidenceType]}</span>
+      <span>时效：{tutorialFreshnessLabels[entry.data.freshness]}</span>
       {entry.data.tags.length > 0 && <span>标签：{entry.data.tags.join(' / ')}</span>}
       <a href="/tutorials">返回知识库</a>
       <a href="/resources">查看速查卡</a>
@@ -104,6 +163,6 @@ const evidenceScope = evidenceScopeByCategory[entry.data.category];
 
   <ArticleFooterCTA
     currentSlug={entry.id}
-    relatedResources={entry.data.relatedResources}
+    relatedResources={effectiveRelatedResourceIds}
   />
 </BaseLayout>

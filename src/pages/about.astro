@@ -5,13 +5,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { aboutActions, aboutContactNotes, aboutPrinciples, aboutStats, aboutStory } from '../data/site';
 ---
 
-<BaseLayout title="关于我 | JC 独立站笔记" description="关于 JC、AI x Shopify 独立站增长诊断，以及公开内容背后的判断方式。">
+<BaseLayout title="关于我 | JC 独立站增长诊断手册" description="关于 JC 的独立站增长诊断方式，以及公开内容的证据、时效和隐私边界。">
   <section class="page-hero doc-library-hero" data-word="About,">
     <div class="shell" data-reveal>
       <div class="page-intro-eyebrow">About</div>
       <h1>
         关于我
-        <span class="light">AI x Shopify 独立站实操者</span>
+        <span class="light">把增长问题拆成可验证路径</span>
       </h1>
       <p class="page-intro">
         我更像一个把问题拆细的人：先在真实独立站业务里处理广告、Feed、页面、EDM 和运营效率，再把这些判断整理成内容、清单和可复用流程。
@@ -21,7 +21,7 @@ import { aboutActions, aboutContactNotes, aboutPrinciples, aboutStats, aboutStor
 
   <section class="about-section section-wrap" id="principles">
     <div class="shell">
-      <SectionHeading label="Profile" title="我的主线不是卖课" light="真实业务 -> 运营判断 -> AI 工作流 -> SOP / 内容 / 咨询" />
+      <SectionHeading label="Profile" title="我的主线是诊断" light="问题分层 → 证据采集 → 优先级 → 回读" />
       <div class="about-layout">
         <div class="about-text" data-reveal>
           {aboutStory.map((item) => <p>{item}</p>)}
@@ -40,13 +40,13 @@ import { aboutActions, aboutContactNotes, aboutPrinciples, aboutStats, aboutStor
 
       <div class="content-grid" style="margin-top: 2rem;" data-reveal>
         <article class="content-card">
-          <h3>我怎么判断内容和业务</h3>
+          <h3>我怎么处理公开知识</h3>
           <ul class="post-list">
             {aboutPrinciples.map((item) => <li>{item}</li>)}
           </ul>
         </article>
         <article class="content-card" id="contact">
-          <h3>当前联系说明</h3>
+          <h3>诊断入口说明</h3>
           <ul class="post-list">
             {aboutContactNotes.map((item) => <li>{item}</li>)}
           </ul>

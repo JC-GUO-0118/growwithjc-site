@@ -33,10 +33,10 @@ const isActiveHref = (href: string) => {
     <div class="site-brand-block">
       <a class="site-logo" href="/" aria-label="JC 首页">
         <span class="site-logo-mark">J</span>
-        <span>JC 独立站笔记</span>
+        <span>JC 增长诊断手册</span>
       </a>
       <div class="site-note" aria-label="站点定位">
-        <span>公开作业本</span>
+        <span>120 篇问题地图</span>
         <span>{currentDateLabel}</span>
       </div>
     </div>
@@ -45,11 +45,12 @@ const isActiveHref = (href: string) => {
       type="button"
       aria-label="打开导航"
       aria-expanded="false"
+      aria-controls="site-primary-navigation site-header-search site-header-cta"
       data-nav-toggle
     >
       菜单
     </button>
-    <nav class="site-nav" aria-label="主导航">
+    <nav class="site-nav" id="site-primary-navigation" aria-label="主导航">
       <ul>
         {items.map((item) => (
           <li>
@@ -60,11 +61,11 @@ const isActiveHref = (href: string) => {
         ))}
       </ul>
     </nav>
-    <form class="site-search" action="/tutorials" method="get" role="search">
+    <form class="site-search" id="site-header-search" action="/tutorials" method="get" role="search">
       <label class="sr-only" for="site-search-input">搜索知识库</label>
       <span aria-hidden="true">⌕</span>
       <input id="site-search-input" type="search" name="query" placeholder="快速搜索..." />
     </form>
-    <a class="header-cta" href="/subscribe">免费订阅</a>
+    <a class="header-cta" id="site-header-cta" href="/subscribe">问题诊断</a>
   </div>
 </header>

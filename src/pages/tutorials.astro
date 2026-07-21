@@ -3,36 +3,72 @@ import ArticleRow from '../components/ArticleRow.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SubscribePanel from '../components/SubscribePanel.astro';
 import { getTutorialLibraryGroups } from '../data/content';
-import { tutorialCategoryOrder, tutorialCategoryLabels } from '../data/site';
+import {
+  tutorialCategoryMeta,
+  tutorialCategoryOrder,
+  tutorialCategoryLabels,
+  tutorialContentTypeLabels,
+} from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const tutorialGroups = await getTutorialLibraryGroups();
+const totalArticles = tutorialGroups.reduce((total, group) => total + group.items.length, 0);
+const contentTypeOrder = ['guide', 'diagnostic', 'case', 'playbook'] as const;
 ---
 
-<BaseLayout title="知识库 | JC 独立站笔记" description="按独立站增长问题组织的知识库入口，包含 CRO、EDM、Shopify 运营和增长判断。">
+<BaseLayout title="知识库 | JC 独立站增长诊断手册" description="120 篇按问题域组织的独立站诊断文章，覆盖广告、Feed、追踪、CRO、EDM、AI 工作流、SEO 与利润经营。">
   <section class="page-hero doc-library-hero" data-word="Read,">
     <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">Knowledge Base</div>
+      <div class="page-intro-eyebrow">Knowledge Base · {totalArticles} Articles</div>
       <h1>
-        按问题域看笔记
-        <span class="light">先定位卡点，再看具体动作</span>
+        先定位问题属于哪一层
+        <span class="light">再沿着证据往下查</span>
       </h1>
       <p class="page-intro">
-        我把文章按独立站常见问题组织：先判断是不是流量问题，再看页面承接、信任、结账、EDM 和后续留存。
+        这里不按平台按钮组织教程。八个问题域从获客、商品数据和追踪出发，一直连接到页面承接、留存、搜索与利润。
       </p>
     </div>
   </section>
 
   <section class="section-wrap spacer-top">
     <div class="shell">
-      <div class="articles-filter" aria-label="文章分类筛选">
-        <button type="button" class="filter-btn is-active" data-filter="all">全部</button>
-        {tutorialCategoryOrder.map((category) => (
-          <button type="button" class="filter-btn" data-filter={category}>
-            {tutorialCategoryLabels[category]}
-          </button>
-        ))}
+      <div class="topic-index-grid" aria-label="八个问题域">
+        {tutorialCategoryOrder.map((category) => {
+          const count = tutorialGroups.find((group) => group.key === category)?.items.length ?? 0;
+          const meta = tutorialCategoryMeta[category];
+          return (
+            <a href={`/topics/${category}`} data-reveal>
+              <span>{meta.code}</span>
+              <strong>{meta.title}</strong>
+              <p>{meta.description}</p>
+              <small>{count} 篇</small>
+            </a>
+          );
+        })}
       </div>
+
+      <div class="filter-stack">
+        <div class="articles-filter" aria-label="文章分类筛选">
+          <button type="button" class="filter-btn is-active" data-category-filter="all" aria-pressed="true">全部问题域</button>
+          {tutorialCategoryOrder.map((category) => (
+            <button type="button" class="filter-btn" data-category-filter={category} aria-pressed="false">
+              {tutorialCategoryLabels[category]}
+            </button>
+          ))}
+        </div>
+        <div class="articles-filter" aria-label="文章形态筛选">
+          <button type="button" class="filter-btn is-active" data-type-filter="all" aria-pressed="true">全部形态</button>
+          {contentTypeOrder.map((contentType) => (
+            <button type="button" class="filter-btn" data-type-filter={contentType} aria-pressed="false">
+              {tutorialContentTypeLabels[contentType]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p class="filter-result-status" role="status" aria-live="polite" aria-atomic="true" data-filter-status>
+        当前显示 {totalArticles} 篇
+      </p>
 
       <div class="search-shell" data-reveal>
         <form action="#" method="get">
@@ -41,22 +77,25 @@ const tutorialGroups = await getTutorialLibraryGroups();
         </form>
       </div>
 
-      <SectionHeading label="Library" title="阅读路径" light="先按系列顺序看，再跳到专题补充" />
+      <SectionHeading label="Library" title="全部诊断路径" light="按问题域进入，不必从第一篇顺序读" />
       {tutorialGroups.map((group) => (
         <section class="resource-group" data-tutorial-group>
-          <SectionHeading label={group.label} title={group.title} light={group.description} />
+          <div class="library-group-head" data-reveal>
+            <SectionHeading label={group.label} title={group.title} light={group.description} />
+            <a href={`/topics/${group.key}`}>查看专题路径 →</a>
+          </div>
           <div class="articles-list">
             {group.items.map((item, index) => <ArticleRow item={item} index={index} />)}
           </div>
         </section>
       ))}
       <div class="content-card filter-empty" data-reveal hidden>
-        <h3>这个分类下暂时没有文章</h3>
-        <p>先看看其他分类。Google Ads / Feed / AI 工作流相关内容会继续从现有资料库迁移进来。</p>
+        <h3>这个筛选组合下没有文章</h3>
+        <p>清空关键词，或切换问题域与文章形态。</p>
       </div>
 
       <div class="bundle-strip" data-reveal>
-        <p>看完文章后，可以去资源页拿框架、清单和工具栈，把判断方法接到更具体的执行动作上。</p>
+        <p>看完文章后，可以去资源页拿框架和清单，把判断方法接到具体执行动作上。</p>
         <a href="/resources" class="btn-primary">
           看精选资源
           <span aria-hidden="true">&rarr;</span>
@@ -77,30 +116,42 @@ const tutorialGroups = await getTutorialLibraryGroups();
 
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
-      const buttons = Array.from(document.querySelectorAll('[data-filter]'));
+      const categoryButtons = Array.from(document.querySelectorAll('[data-category-filter]'));
+      const typeButtons = Array.from(document.querySelectorAll('[data-type-filter]'));
       const cards = Array.from(document.querySelectorAll('.article-row[data-category]'));
       const groups = Array.from(document.querySelectorAll('[data-tutorial-group]'));
       const empty = document.querySelector('.filter-empty');
       const searchInput = document.querySelector('[data-library-search]');
+      const resultStatus = document.querySelector('[data-filter-status]');
       const params = new URLSearchParams(window.location.search);
-      let activeFilter = params.get('category') || 'all';
+      let activeCategory = params.get('category') || 'all';
+      let activeType = params.get('type') || 'all';
       let activeQuery = (params.get('query') || '').trim().toLowerCase();
 
-      if (!buttons.length || !cards.length) return;
+      if (!categoryButtons.length || !typeButtons.length || !cards.length) return;
 
       const applyFilters = () => {
         let visibleCount = 0;
 
-        buttons.forEach((item) => {
-          item.classList.toggle('is-active', item.getAttribute('data-filter') === activeFilter);
+        categoryButtons.forEach((item) => {
+          const isActive = item.getAttribute('data-category-filter') === activeCategory;
+          item.classList.toggle('is-active', isActive);
+          item.setAttribute('aria-pressed', String(isActive));
+        });
+        typeButtons.forEach((item) => {
+          const isActive = item.getAttribute('data-type-filter') === activeType;
+          item.classList.toggle('is-active', isActive);
+          item.setAttribute('aria-pressed', String(isActive));
         });
 
         cards.forEach((card) => {
           const category = card.getAttribute('data-category');
+          const contentType = card.getAttribute('data-content-type');
           const haystack = (card.getAttribute('data-search') || '').toLowerCase();
-          const matchesCategory = activeFilter === 'all' || category === activeFilter;
+          const matchesCategory = activeCategory === 'all' || category === activeCategory;
+          const matchesType = activeType === 'all' || contentType === activeType;
           const matchesQuery = !activeQuery || haystack.includes(activeQuery);
-          const show = matchesCategory && matchesQuery;
+          const show = matchesCategory && matchesType && matchesQuery;
           card.toggleAttribute('hidden', !show);
           if (show) visibleCount += 1;
         });
@@ -114,11 +165,26 @@ const tutorialGroups = await getTutorialLibraryGroups();
         if (empty) {
           empty.toggleAttribute('hidden', visibleCount !== 0);
         }
+        if (resultStatus) {
+          resultStatus.textContent = `当前显示 ${visibleCount} 篇`;
+        }
       };
 
-      if (!buttons.some((button) => button.getAttribute('data-filter') === activeFilter)) {
-        activeFilter = 'all';
+      if (!categoryButtons.some((button) => button.getAttribute('data-category-filter') === activeCategory)) {
+        activeCategory = 'all';
       }
+      if (!typeButtons.some((button) => button.getAttribute('data-type-filter') === activeType)) {
+        activeType = 'all';
+      }
+
+      const syncUrl = () => {
+        const nextParams = new URLSearchParams();
+        if (activeQuery) nextParams.set('query', activeQuery);
+        if (activeCategory !== 'all') nextParams.set('category', activeCategory);
+        if (activeType !== 'all') nextParams.set('type', activeType);
+        const nextUrl = `${window.location.pathname}${nextParams.toString() ? `?${nextParams}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
+      };
 
       if (searchInput) {
         searchInput.value = activeQuery;
@@ -126,27 +192,22 @@ const tutorialGroups = await getTutorialLibraryGroups();
           event.preventDefault();
           activeQuery = searchInput.value.trim().toLowerCase();
           applyFilters();
-
-          const nextParams = new URLSearchParams(window.location.search);
-          if (activeQuery) {
-            nextParams.set('query', activeQuery);
-          } else {
-            nextParams.delete('query');
-          }
-          if (activeFilter !== 'all') {
-            nextParams.set('category', activeFilter);
-          } else {
-            nextParams.delete('category');
-          }
-          const nextUrl = `${window.location.pathname}${nextParams.toString() ? `?${nextParams}` : ''}`;
-          window.history.replaceState({}, '', nextUrl);
+          syncUrl();
         });
       }
 
-      buttons.forEach((button) => {
+      categoryButtons.forEach((button) => {
         button.addEventListener('click', () => {
-          activeFilter = button.getAttribute('data-filter') ?? 'all';
+          activeCategory = button.getAttribute('data-category-filter') ?? 'all';
           applyFilters();
+          syncUrl();
+        });
+      });
+      typeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          activeType = button.getAttribute('data-type-filter') ?? 'all';
+          applyFilters();
+          syncUrl();
         });
       });
 

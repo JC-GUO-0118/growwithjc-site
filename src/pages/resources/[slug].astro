@@ -1,0 +1,91 @@
+---
+import { render } from 'astro:content';
+import ArticleRow from '../../components/ArticleRow.astro';
+import { getResourceEntries, getTutorialEntries, toTutorialItem } from '../../data/content';
+import { resourceTypeLabels } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const resources = await getResourceEntries();
+  return resources.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allTutorials = (await getTutorialEntries()).map(toTutorialItem);
+const relatedTutorials = entry.data.relatedTutorials
+  .map((slug) => allTutorials.find((item) => item.slug === slug))
+  .filter((item): item is (typeof allTutorials)[number] => Boolean(item));
+const canonicalUrl = Astro.site
+  ? new URL(`/resources/${entry.id}/`, Astro.site).href
+  : Astro.url.href;
+const resourceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: entry.data.title,
+  description: entry.data.description,
+  url: canonicalUrl,
+  inLanguage: 'zh-CN',
+  author: { '@type': 'Person', name: 'JC' },
+  learningResourceType: resourceTypeLabels[entry.data.type],
+};
+---
+
+<BaseLayout
+  title={`${entry.data.title} | 速查卡 | JC 独立站增长诊断手册`}
+  description={entry.data.description}
+  pageClass="resource-detail-page"
+  ogType="article"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(resourceSchema)} />
+
+  <div class="doc-post-grid">
+    <article class="doc-article doc-post" data-reveal>
+      <header class="doc-page-head doc-post-head">
+        <nav class="article-breadcrumbs" aria-label="面包屑">
+          <a href="/resources">速查卡</a>
+          <span aria-hidden="true">/</span>
+          <span>{resourceTypeLabels[entry.data.type]}</span>
+        </nav>
+        <p class="doc-kicker">EXECUTION REFERENCE</p>
+        <h1>{entry.data.title}</h1>
+        <p>{entry.data.description}</p>
+        <div class="doc-meta-row">
+          <span>{resourceTypeLabels[entry.data.type]}</span>
+          <span>可直接使用</span>
+          <span>使用前先确认适用边界</span>
+        </div>
+      </header>
+
+      <div class="post-prose resource-prose">
+        <Content />
+      </div>
+    </article>
+
+    <aside class="page-toc" aria-label="资源说明">
+      <strong>使用说明</strong>
+      <span>这份资源帮助你留下证据，不替你自动下结论。</span>
+      <a href="/resources">返回全部速查卡</a>
+      <a href="/tutorials">进入知识库</a>
+    </aside>
+  </div>
+
+  {relatedTutorials.length > 0 && (
+    <section class="section-wrap article-footer-cta">
+      <div class="shell">
+        <div class="section-top" data-reveal>
+          <div>
+            <div class="section-label">Context</div>
+            <h2 class="section-title">配套诊断文章</h2>
+          </div>
+        </div>
+        <div class="articles-list">
+          {relatedTutorials.map((item, index) => <ArticleRow item={item} index={index} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

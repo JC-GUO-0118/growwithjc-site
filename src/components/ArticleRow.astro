@@ -15,24 +15,33 @@ const searchAliases = [
   item.category === 'cro' ? 'conversion cro ux' : '',
   item.category === 'edm' ? 'email flow retention edm' : '',
   item.category === 'shopify' ? 'shopify store setup' : '',
+  item.category === 'ads' ? 'google ads pmax search shopping meta budget' : '',
+  item.category === 'feed-gmc' ? 'feed merchant center product data shopping' : '',
+  item.category === 'measurement' ? 'ga4 gtm conversion attribution tracking' : '',
+  item.category === 'ai-workflow' ? 'ai workflow agent qa evidence' : '',
+  item.category === 'seo-geo' ? 'seo geo search crawl index citation' : '',
+  item.category === 'operations' ? 'profit pricing risk unit economics' : '',
 ].join(' ');
 ---
 
 <a
   class="article-row"
   href={`/tutorials/${item.slug}/`}
-  data-reveal
   data-category={item.category}
+  data-content-type={item.contentType}
   data-search={`${item.title} ${item.excerpt} ${item.categoryLabel} ${item.seriesLabel ?? ''} ${item.tags.join(' ')} ${item.relatedResources.join(' ')} ${searchAliases}`}
 >
   <div class="article-num">{String(index + 1).padStart(2, '0')}</div>
   <div class="article-main">
     <div class="article-tag-row">
       <div class="article-tag">{item.categoryLabel}</div>
-      {item.seriesStepLabel && <div class="article-series">{item.seriesStepLabel}</div>}
+      <div class="article-series">{item.contentTypeLabel} · {item.levelLabel}</div>
     </div>
     <h3 class="article-title">{item.title}</h3>
     <p class="article-excerpt">{item.excerpt}</p>
   </div>
-  <div class="article-meta">{item.readTime}</div>
+  <div class="article-meta">
+    <span>{item.pillar}</span>
+    <small>{item.readTime}</small>
+  </div>
 </a>

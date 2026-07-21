@@ -1,12 +1,16 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import {
   resourceTypeChipLabels,
+  tutorialCategoryMeta,
+  tutorialCategoryOrder,
   tutorialCategoryLabels,
+  tutorialContentTypeLabels,
+  tutorialEvidenceLabels,
+  tutorialFreshnessLabels,
+  tutorialLevelLabels,
   tutorialSeriesMeta,
-  tutorialSeriesOrder,
   type CourseItem,
   type ResourceItem,
-  type TutorialSeries,
   type TutorialItem,
 } from './site';
 
@@ -18,12 +22,6 @@ const courseStatusOrder = {
   即将上线: 0,
 } as const;
 
-const standaloneTutorialGroup = {
-  label: '专题文章',
-  title: '独立专题与补充阅读',
-  description: 'Shopify 与增长策略文章继续放在这里',
-};
-
 export function compareTutorialItems(a: TutorialItem, b: TutorialItem) {
   if (a.series && b.series && a.series === b.series && a.seriesOrder && b.seriesOrder) {
     return a.seriesOrder - b.seriesOrder;
@@ -34,12 +32,14 @@ export function compareTutorialItems(a: TutorialItem, b: TutorialItem) {
 
 export async function getTutorialEntries() {
   const entries = await getCollection('tutorials');
-  return entries.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+  return entries
+    .filter((entry) => !entry.data.draft && entry.data.privacyReviewed)
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
 export async function getCourseEntries() {
   const entries = await getCollection('courses');
-  return entries.sort(
+  return entries.filter((entry) => !entry.data.draft).sort(
     (a, b) =>
       courseStatusOrder[a.data.status] - courseStatusOrder[b.data.status] ||
       a.data.title.localeCompare(b.data.title, 'zh-CN')
@@ -48,7 +48,9 @@ export async function getCourseEntries() {
 
 export async function getResourceEntries() {
   const entries = await getCollection('resources');
-  return entries.sort((a, b) => a.data.sortOrder - b.data.sortOrder);
+  return entries
+    .filter((entry) => entry.data.status === 'full')
+    .sort((a, b) => a.data.sortOrder - b.data.sortOrder);
 }
 
 export function toTutorialItem(entry: TutorialEntry): TutorialItem {
@@ -65,10 +67,22 @@ export function toTutorialItem(entry: TutorialEntry): TutorialItem {
         ? `${tutorialSeriesMeta[entry.data.series].shortLabel} · 第 ${entry.data.seriesOrder} 篇`
         : undefined,
     excerpt: entry.data.excerpt,
+    contentType: entry.data.contentType,
+    contentTypeLabel: tutorialContentTypeLabels[entry.data.contentType],
+    level: entry.data.level,
+    levelLabel: tutorialLevelLabels[entry.data.level],
+    pillar: entry.data.pillar,
     readTime: entry.data.readTime,
     publishedAt: entry.data.publishedAt,
+    updatedAt: entry.data.updatedAt,
     tags: entry.data.tags,
+    relatedArticles: entry.data.relatedArticles,
     relatedResources: entry.data.relatedResources,
+    evidenceType: entry.data.evidenceType,
+    evidenceLabel: tutorialEvidenceLabels[entry.data.evidenceType],
+    freshness: entry.data.freshness,
+    freshnessLabel: tutorialFreshnessLabels[entry.data.freshness],
+    featured: entry.data.featured,
   };
 }
 
@@ -94,56 +108,32 @@ export function toResourceItem(entry: ResourceEntry): ResourceItem {
     statusBadge: entry.data.status === 'preview' ? '预览' : '完整版',
     statusLabel: entry.data.status === 'preview' ? '完整版即将开放' : undefined,
     relatedTutorials: entry.data.relatedTutorials,
-    href: `/resources#${entry.id}`,
+    href: entry.data.status === 'full' ? `/resources/${entry.id}/` : `/resources#${entry.id}`,
   };
 }
 
 export async function getTutorialLibraryGroups() {
   const items = (await getTutorialEntries()).map(toTutorialItem);
-  const groups = tutorialSeriesOrder
-    .map((series) => ({
-      key: series,
-      ...tutorialSeriesMeta[series],
-      items: items.filter((item) => item.series === series).sort(compareTutorialItems),
+  return tutorialCategoryOrder
+    .map((category) => ({
+      key: category,
+      label: tutorialCategoryLabels[category],
+      title: tutorialCategoryMeta[category].title,
+      description: tutorialCategoryMeta[category].description,
+      items: items.filter((item) => item.category === category).sort(compareTutorialItems),
     }))
     .filter((group) => group.items.length > 0);
-
-  const standaloneItems = items
-    .filter((item) => !item.series)
-    .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
-
-  if (standaloneItems.length > 0) {
-    groups.push({
-      key: 'standalone' as TutorialSeries | 'standalone',
-      ...standaloneTutorialGroup,
-      items: standaloneItems,
-    });
-  }
-
-  return groups;
 }
 
 export async function getHomeTutorialHighlights(limitPerSeries = 3) {
   const items = (await getTutorialEntries()).map(toTutorialItem);
-  const grouped = tutorialSeriesOrder.map((series) =>
-    items.filter((item) => item.series === series).sort(compareTutorialItems).slice(0, limitPerSeries)
+  const categoryFirst = tutorialCategoryOrder
+    .map((category) => items.find((item) => item.category === category && item.featured))
+    .filter((item): item is TutorialItem => Boolean(item));
+  const remaining = items.filter(
+    (item) => item.featured && !categoryFirst.some((selected) => selected.slug === item.slug)
   );
-
-  const highlights: TutorialItem[] = [];
-  for (let index = 0; index < limitPerSeries; index += 1) {
-    grouped.forEach((seriesItems) => {
-      const candidate = seriesItems[index];
-      if (candidate) {
-        highlights.push(candidate);
-      }
-    });
-  }
-
-  if (highlights.length > 0) {
-    return highlights;
-  }
-
-  return items.sort(compareTutorialItems).slice(0, 6);
+  return [...categoryFirst, ...remaining].slice(0, Math.max(8, limitPerSeries));
 }
 
 export async function getTutorialSeriesContext(currentSlug: string) {
@@ -178,9 +168,11 @@ export async function getRelatedTutorialItems(currentSlug: string, limit = 3) {
     return [];
   }
 
-  const related: TutorialItem[] = [];
+  const related = current.relatedArticles
+    .map((slug) => items.find((item) => item.slug === slug))
+    .filter((item): item is TutorialItem => Boolean(item));
 
-  if (current.series) {
+  if (related.length < limit && current.series) {
     const seriesItems = items.filter((item) => item.series === current.series).sort(compareTutorialItems);
     const currentIndex = seriesItems.findIndex((item) => item.slug === currentSlug);
     const seriesNeighbors = [
@@ -189,6 +181,19 @@ export async function getRelatedTutorialItems(currentSlug: string, limit = 3) {
     ].filter((item): item is TutorialItem => Boolean(item));
 
     related.push(...seriesNeighbors);
+  }
+
+  if (related.length < limit) {
+    const pillarFallback = items
+      .filter(
+        (item) =>
+          item.slug !== currentSlug &&
+          item.pillar === current.pillar &&
+          !related.some((relatedItem) => relatedItem.slug === item.slug)
+      )
+      .sort(compareTutorialItems);
+
+    related.push(...pillarFallback);
   }
 
   if (related.length < limit) {

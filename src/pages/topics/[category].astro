@@ -1,0 +1,116 @@
+---
+import ArticleRow from '../../components/ArticleRow.astro';
+import SubscribePanel from '../../components/SubscribePanel.astro';
+import { getTutorialEntries, toTutorialItem } from '../../data/content';
+import {
+  tutorialCategoryMeta,
+  tutorialCategoryOrder,
+  tutorialContentTypeLabels,
+  type TutorialCategory,
+  type TutorialContentType,
+} from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return tutorialCategoryOrder.map((category) => ({
+    params: { category },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props as { category: TutorialCategory };
+const meta = tutorialCategoryMeta[category];
+const articles = (await getTutorialEntries())
+  .map(toTutorialItem)
+  .filter((item) => item.category === category);
+const contentTypeOrder: TutorialContentType[] = ['guide', 'diagnostic', 'case', 'playbook'];
+const contentTypeCounts = contentTypeOrder.map((contentType) => ({
+  contentType,
+  label: tutorialContentTypeLabels[contentType],
+  count: articles.filter((item) => item.contentType === contentType).length,
+}));
+const pillarGroups = [...new Set(articles.map((item) => item.pillar))]
+  .map((pillar) => ({
+    pillar,
+    items: articles.filter((item) => item.pillar === pillar),
+  }))
+  .sort((a, b) => b.items.length - a.items.length || a.pillar.localeCompare(b.pillar, 'zh-CN'));
+const canonicalUrl = Astro.site ? new URL(`/topics/${category}/`, Astro.site).href : Astro.url.href;
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${meta.title}诊断专题`,
+  description: meta.description,
+  url: canonicalUrl,
+  inLanguage: 'zh-CN',
+  hasPart: articles.map((item) => ({
+    '@type': 'Article',
+    name: item.title,
+    url: Astro.site ? new URL(`/tutorials/${item.slug}/`, Astro.site).href : `/tutorials/${item.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title={`${meta.title}诊断专题 | JC 独立站增长诊断手册`}
+  description={`${meta.description}本专题包含 ${articles.length} 篇支柱指南、诊断、复合案例与验证流程。`}
+  pageClass="topic-page"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(collectionSchema)} />
+
+  <section class="topic-hero">
+    <div class="shell topic-hero-grid">
+      <div data-reveal>
+        <nav class="article-breadcrumbs" aria-label="面包屑">
+          <a href="/tutorials">知识库</a>
+          <span aria-hidden="true">/</span>
+          <span>{meta.title}</span>
+        </nav>
+        <p class="doc-kicker">Problem Domain · {meta.code}</p>
+        <h1>{meta.title}</h1>
+        <p>{meta.description}</p>
+      </div>
+      <div class="topic-stats" aria-label="专题内容构成" data-reveal>
+        <strong>{articles.length}</strong>
+        <span>篇公开文章</span>
+        {contentTypeCounts.map((item) => (
+          <small>{item.label} {item.count}</small>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-wrap spacer-top">
+    <div class="shell topic-reading-note" data-reveal>
+      <strong>怎么读</strong>
+      <p>先选与你当前症状最接近的诊断文章；证据不足时转到验证执行；需要建立完整模型时再读支柱指南。复合案例只用于理解判断过程，不可直接套用示意数据。</p>
+    </div>
+
+    <div class="shell">
+      {pillarGroups.map((group, groupIndex) => (
+        <section class="resource-group topic-pillar" id={`pillar-${groupIndex + 1}`}>
+          <header class="topic-pillar-head" data-reveal>
+            <span>{String(groupIndex + 1).padStart(2, '0')}</span>
+            <div>
+              <h2>{group.pillar}</h2>
+              <p>{group.items.length} 篇 · 从判断进入验证</p>
+            </div>
+          </header>
+          <div class="articles-list">
+            {group.items.map((item, index) => <ArticleRow item={item} index={index} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <SubscribePanel
+    compact
+    title="还无法判断问题在哪一层？"
+    description="先整理已验证事实、仍待验证的假设和你希望改变的一个结果，再进入诊断。"
+    primaryActionHref="/resources"
+    primaryActionLabel="查看执行清单"
+    secondaryActionHref="/subscribe"
+    secondaryActionLabel="进入诊断入口"
+  />
+</BaseLayout>
