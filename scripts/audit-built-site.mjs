@@ -61,15 +61,17 @@ const issues = [];
 
 try {
   const vercelConfig = JSON.parse(await readFile(vercelConfigPath, 'utf8'));
-  const courseRedirect = vercelConfig.redirects?.find(
-    (redirect) => redirect.source === '/courses/:path*'
-  );
-  if (
-    !courseRedirect ||
-    courseRedirect.destination !== '/tutorials' ||
-    courseRedirect.permanent !== true
-  ) {
-    issues.push('vercel.json: 缺少 /courses/:path* 到 /tutorials 的永久重定向');
+  for (const source of ['/courses/', '/courses/:path*']) {
+    const courseRedirect = vercelConfig.redirects?.find(
+      (redirect) => redirect.source === source
+    );
+    if (
+      !courseRedirect ||
+      courseRedirect.destination !== '/tutorials' ||
+      courseRedirect.permanent !== true
+    ) {
+      issues.push(`vercel.json: 缺少 ${source} 到 /tutorials 的永久重定向`);
+    }
   }
 } catch (error) {
   issues.push(`vercel.json: 无法读取或解析（${error.message}）`);
