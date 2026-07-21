@@ -60,6 +60,32 @@ const resourceSchema = {
         </div>
       </header>
 
+      <section class="resource-usage-guide" aria-labelledby="resource-usage-title">
+        <div class="resource-usage-head">
+          <div>
+            <p class="resource-usage-kicker">使用方式</p>
+            <h2 id="resource-usage-title">从边界和证据开始</h2>
+          </div>
+          <button
+            class="resource-print-button"
+            type="button"
+            data-resource-print
+            aria-describedby="resource-print-note"
+            hidden
+          >
+            打印 / 保存 PDF
+          </button>
+        </div>
+        <ol>
+          <li>先写下本次检查对象、日期与目标；对外分享时使用内部代号。</li>
+          <li>从第一项顺序执行，遇到“未知”或“未验收”就停下补证据。</li>
+          <li>把结论、证据位置、负责人和回读时间记入自己的工作记录。</li>
+        </ol>
+        <p class="resource-privacy-note" id="resource-print-note">
+          可使用浏览器菜单打印；页面启用脚本时，上方按钮会调用同一打印窗口。本页工具不会提交填写内容。公开分享前，请移除客户、订单与账户识别信息。
+        </p>
+      </section>
+
       <div class="post-prose resource-prose">
         <Content />
       </div>
@@ -88,4 +114,258 @@ const resourceSchema = {
       </div>
     </section>
   )}
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-resource-print]').forEach((button) => {
+      button.hidden = false;
+      button.addEventListener('click', () => window.print());
+    });
+  </script>
 </BaseLayout>
+
+<style>
+  .resource-usage-guide {
+    margin-top: 1.4rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--ink-12);
+    border-radius: 12px;
+    background: #fafbfc;
+  }
+
+  .resource-usage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .resource-usage-kicker {
+    margin: 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .resource-usage-head h2 {
+    margin: 0.2rem 0 0;
+    color: var(--ink);
+    font-size: 1.08rem;
+    line-height: 1.4;
+  }
+
+  .resource-print-button {
+    flex: 0 0 auto;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--ink-22);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .resource-print-button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .resource-usage-guide ol {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.85rem 0 0;
+    padding-left: 1.25rem;
+  }
+
+  .resource-usage-guide li {
+    padding-left: 0.15rem;
+    color: #3d4557;
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .resource-usage-guide li::marker {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .resource-privacy-note {
+    margin: 0.8rem 0 0;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--ink-12);
+    color: #6a7282;
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+
+  :global(.resource-prose .resource-inputs) {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid var(--ink-12);
+    border-radius: 12px;
+    background: #fafbfc;
+  }
+
+  :global(.resource-prose .resource-inputs legend) {
+    padding: 0 0.35rem;
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  :global(.resource-prose .resource-input-grid) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  :global(.resource-prose .resource-input-grid label) {
+    display: grid;
+    gap: 0.35rem;
+    color: #3d4557;
+    font-size: 0.84rem;
+    font-weight: 750;
+    line-height: 1.5;
+  }
+
+  :global(.resource-prose .resource-input-grid input) {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--ink-22);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--ink);
+  }
+
+  :global(.resource-prose .resource-input-help) {
+    margin: 0.75rem 0 0;
+    color: #6a7282;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+
+  :global(.resource-prose pre) {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 1rem;
+    border: 1px solid var(--ink-12);
+    border-radius: 10px;
+    background: #fafbfc;
+    color: #2c3345;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.75;
+  }
+
+  :global(.resource-prose table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    line-height: 1.65;
+  }
+
+  :global(.resource-prose th),
+  :global(.resource-prose td) {
+    min-width: 8rem;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid var(--ink-12);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  :global(.resource-prose th) {
+    background: #fafbfc;
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  @media (max-width: 640px) {
+    .resource-usage-head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    :global(.resource-prose .resource-input-grid) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.page-toc),
+    :global(.article-footer-cta),
+    .resource-print-button {
+      display: none !important;
+    }
+
+    :global(.site-layout),
+    :global(.site-main) {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .doc-post-grid {
+      display: block;
+      padding: 0;
+    }
+
+    .doc-article,
+    .post-prose {
+      max-width: none;
+    }
+
+    .resource-usage-guide,
+    :global(.resource-prose pre) {
+      break-inside: avoid;
+    }
+
+    :global(.resource-prose table) {
+      display: table;
+      overflow: visible;
+      font-size: 8.5pt;
+    }
+
+    :global(.resource-prose th),
+    :global(.resource-prose td) {
+      min-width: 0;
+      padding: 0.4rem;
+    }
+
+    :global(.resource-prose thead) {
+      display: table-header-group;
+    }
+
+    :global(.resource-prose tr),
+    :global(.resource-prose .resource-input-grid label) {
+      break-inside: avoid;
+    }
+
+    :global(.resource-prose h2),
+    :global(.resource-prose h3) {
+      break-after: avoid;
+    }
+
+    :global(.resource-prose a) {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    :global(.resource-prose .resource-input-grid input) {
+      border: 0;
+      border-bottom: 1px solid #5a6274;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    @page {
+      margin: 16mm;
+    }
+  }
+</style>

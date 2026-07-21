@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/courses/:path*",
+      "destination": "/tutorials",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

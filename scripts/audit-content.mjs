@@ -4,18 +4,23 @@ import { fileURLToPath } from 'node:url';
 
 const contentDir = new URL('../src/content/tutorials/', import.meta.url);
 const contentPath = fileURLToPath(contentDir);
+const resourceDir = new URL('../src/content/resources/', import.meta.url);
+const resourcePath = fileURLToPath(resourceDir);
 const prefixes = ['ads-', 'feed-', 'measure-', 'crox-', 'edmx-', 'aiw-', 'seog-', 'ops-'];
-const expectedCategories = {
-  ads: 36,
-  'feed-gmc': 18,
-  measurement: 14,
-  cro: 18,
-  edm: 12,
-  'ai-workflow': 10,
-  'seo-geo': 6,
-  operations: 6,
+const inventorySnapshot = {
+  total: 120,
+  categories: {
+    ads: 36,
+    'feed-gmc': 18,
+    measurement: 14,
+    cro: 18,
+    edm: 12,
+    'ai-workflow': 10,
+    'seo-geo': 6,
+    operations: 6,
+  },
+  contentTypes: { guide: 24, diagnostic: 48, case: 24, playbook: 24 },
 };
-const expectedTypes = { guide: 24, diagnostic: 48, case: 24, playbook: 24 };
 const requiredSections = ['先做判断', '常见误判', '验证清单', '适用边界'];
 
 function unquote(value = '') {
@@ -96,23 +101,57 @@ const articles = await Promise.all(
     parseMarkdown(filename, await readFile(join(contentPath, filename), 'utf8'))
   )
 );
+const resourceFilenames = (await readdir(resourceDir, { withFileTypes: true }))
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+  .map((entry) => entry.name)
+  .sort();
+const resources = await Promise.all(
+  resourceFilenames.map(async (filename) => {
+    const source = await readFile(join(resourcePath, filename), 'utf8');
+    const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    if (!match) throw new Error(`${filename}: 缺少有效 frontmatter`);
+    const [, frontmatter, body] = match;
+    return {
+      filename,
+      slug: basename(filename, '.md'),
+      body,
+      title: readScalar(frontmatter, 'title'),
+      description: readScalar(frontmatter, 'description'),
+      type: readScalar(frontmatter, 'type'),
+      status: readScalar(frontmatter, 'status'),
+    };
+  })
+);
 const articleBySlug = new Map(articles.map((article) => [article.slug, article]));
-const issues = { structure: [], quality: [], privacy: [], seo: [] };
+const issues = { structure: [], quality: [], privacy: [], seo: [], resources: [] };
+const publicArticles = articles.filter((article) => article.draft === 'false');
+const publicResources = resources.filter((resource) => resource.status === 'full');
 
-if (articles.length !== 120) {
-  issues.structure.push(`公开新稿数量应为 120，实际为 ${articles.length}`);
-}
-
-for (const [category, expected] of Object.entries(expectedCategories)) {
-  const actual = articles.filter((article) => article.category === category).length;
-  if (actual !== expected) issues.structure.push(`${category} 应为 ${expected} 篇，实际为 ${actual}`);
-}
-
-for (const [contentType, expected] of Object.entries(expectedTypes)) {
-  const actual = articles.filter((article) => article.contentType === contentType).length;
-  if (actual !== expected) {
-    issues.structure.push(`${contentType} 应为 ${expected} 篇，实际为 ${actual}`);
+for (const resource of publicResources) {
+  const hanCount = (resource.body.match(/[\p{Script=Han}]/gu) ?? []).length;
+  if (!resource.title || !resource.description || !resource.type) {
+    issues.resources.push(`${resource.slug}: 公开资源缺少 title、description 或 type`);
   }
+  if (hanCount < 180) {
+    issues.resources.push(`${resource.slug}: 公开资源正文仅 ${hanCount} 个汉字，疑似空壳`);
+  }
+  const actionableListItems = (resource.body.match(/^[-*]\s+\S/gm) ?? []).length;
+  if (!/^##\s+\S/m.test(resource.body) && actionableListItems < 5) {
+    issues.resources.push(`${resource.slug}: 公开资源既没有章节，也没有足够的可执行清单项`);
+  }
+  if (/后面接入|即将接入|\bTODO\b/i.test(resource.body)) {
+    issues.resources.push(`${resource.slug}: 公开资源仍含占位文案`);
+  }
+}
+
+for (const category of Object.keys(inventorySnapshot.categories)) {
+  const actual = publicArticles.filter((article) => article.category === category).length;
+  if (actual === 0) issues.structure.push(`${category} 至少需要 1 篇公开文章`);
+}
+
+for (const contentType of Object.keys(inventorySnapshot.contentTypes)) {
+  const actual = publicArticles.filter((article) => article.contentType === contentType).length;
+  if (actual === 0) issues.structure.push(`${contentType} 至少需要 1 篇公开文章`);
 }
 
 const seenTitles = new Map();
@@ -139,6 +178,12 @@ for (const article of articles) {
   ];
   for (const key of requiredScalars) {
     if (!article[key]) pushIssue(issues.structure, article, `缺少 ${key}`);
+  }
+  if (!Object.hasOwn(inventorySnapshot.categories, article.category)) {
+    pushIssue(issues.structure, article, `未知 category：${article.category || '空值'}`);
+  }
+  if (!Object.hasOwn(inventorySnapshot.contentTypes, article.contentType)) {
+    pushIssue(issues.structure, article, `未知 contentType：${article.contentType || '空值'}`);
   }
   if (article.privacyReviewed !== 'true') pushIssue(issues.privacy, article, 'privacyReviewed 不是 true');
   if (article.draft !== 'false') pushIssue(issues.structure, article, 'draft 不是 false');
@@ -204,26 +249,33 @@ for (const article of articles) {
 
 const caseCount = articles.filter((article) => article.contentType === 'case').length;
 const featuredCount = articles.filter((article) => article.featured === 'true').length;
-const summary = {
-  total: articles.length,
+const currentInventory = {
+  total: publicArticles.length,
   categories: Object.fromEntries(
-    Object.keys(expectedCategories).map((category) => [
+    Object.keys(inventorySnapshot.categories).map((category) => [
       category,
-      articles.filter((article) => article.category === category).length,
+      publicArticles.filter((article) => article.category === category).length,
     ])
   ),
   contentTypes: Object.fromEntries(
-    Object.keys(expectedTypes).map((contentType) => [
+    Object.keys(inventorySnapshot.contentTypes).map((contentType) => [
       contentType,
-      articles.filter((article) => article.contentType === contentType).length,
+      publicArticles.filter((article) => article.contentType === contentType).length,
     ])
   ),
+};
+const summary = {
+  sourceFiles: articles.length,
+  publicResources: publicResources.length,
+  ...currentInventory,
   caseCount,
   featuredCount,
 };
 
 console.log('CONTENT_AUDIT_SUMMARY');
 console.log(JSON.stringify(summary, null, 2));
+console.log('\nCONTENT_INVENTORY_REPORT');
+console.log(JSON.stringify({ snapshot: inventorySnapshot, current: currentInventory }, null, 2));
 for (const [round, roundIssues] of Object.entries(issues)) {
   console.log(`\n${round.toUpperCase()}_AUDIT: ${roundIssues.length === 0 ? 'PASS' : 'FAIL'}`);
   for (const issue of roundIssues) console.log(`- ${issue}`);

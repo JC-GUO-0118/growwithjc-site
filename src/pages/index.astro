@@ -8,129 +8,156 @@ import {
 } from '../data/content';
 import { tutorialCategoryMeta, tutorialCategoryOrder } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/home.css';
 
 const tutorials = (await getTutorialEntries()).map(toTutorialItem);
-const resources = (await getResourceEntries()).map(toResourceItem).slice(0, 6);
-const featuredArticles = await getHomeTutorialHighlights(8);
+const resources = (await getResourceEntries()).map(toResourceItem).slice(0, 4);
+const featuredArticles = (await getHomeTutorialHighlights()).slice(0, 6);
+
+const symptomRoutes = [
+  {
+    href: '/topics/ads',
+    symptom: '广告在花钱，结果却不稳定',
+    next: '先查投放结构、查询流量与利润约束',
+  },
+  {
+    href: '/topics/feed-gmc',
+    symptom: '商品不展示，审核反复波动',
+    next: '先查网站事实、商品数据与账户状态',
+  },
+  {
+    href: '/topics/cro',
+    symptom: '有点击、有加购，却没有购买',
+    next: '先排故障，再查说服、信任与支付摩擦',
+  },
+  {
+    href: '/topics/measurement',
+    symptom: '平台数字始终对不上',
+    next: '先统一口径，再验触发、回传与归因',
+  },
+];
 
 const usageSteps = [
-  ['01', '先写症状', '用一句话写清发生了什么，不要先把原因归给广告、页面或产品。'],
-  ['02', '进入问题域', '从广告、Feed、追踪、页面、留存、AI、搜索和利润中选最接近的一层。'],
-  ['03', '留下证据', '按验证清单回读真实结果；证据不足时，不急着优化。'],
+  ['描述症状', '只写发生了什么，不先猜原因。'],
+  ['选择问题域', '找到最接近的责任层，不让所有问题都落到广告。'],
+  ['回读证据', '按清单验证结果；证据不足时，先停止优化。'],
 ];
 
 const knowledgeDomains = tutorialCategoryOrder.map((category) => {
   const meta = tutorialCategoryMeta[category];
   return {
-    code: meta.code,
     title: meta.title,
     href: `/topics/${category}`,
     body: meta.description,
-    meta: `${tutorials.filter((item) => item.category === category).length} 篇 · ${category}`,
+    count: tutorials.filter((item) => item.category === category).length,
   };
 });
-
-const judgments = [
-  ['广告结果是系统输出，不只是 Campaign 输出。', '追踪、Feed、查询、页面和利润必须一起看。'],
-  ['数字是线索，不是结论。', '先确认采集条件、对照和口径，再解释变化。'],
-  ['AI 必须回读。', '没有真实结果和人工闸门的自动化，只是在加速未知错误。'],
-];
 ---
 
 <BaseLayout
   title="JC 独立站增长诊断手册"
-  description="120 篇围绕广告、Feed、追踪、CRO、EDM、AI、SEO 与利润经营的独立站诊断文章。"
-  pageClass="doc-home"
+  description="按问题域组织的独立站增长诊断手册，覆盖广告、Feed、追踪、CRO、EDM、AI、SEO 与利润经营。"
+  pageClass="manual-home-page"
 >
-  <div class="doc-reading-grid">
-    <article class="doc-article">
-      <header class="doc-page-head" id="top" data-reveal>
-        <p class="doc-kicker">DIAGNOSTIC FIELD MANUAL · 120 ARTICLES</p>
-        <h1>独立站增长问题，不该靠随机优化</h1>
-        <p>
-          这是一份按问题域组织的诊断手册：先分清广告、商品数据、追踪、页面承接、留存和利润各自负责什么，再决定下一步动作。
+  <article class="manual-home">
+    <header class="manual-hero" data-reveal>
+      <div class="manual-hero-copy">
+        <p class="manual-kicker">独立站增长诊断手册</p>
+        <h1>先判断问题在哪一层，再决定改什么</h1>
+        <p class="manual-intro">
+          广告、商品数据、追踪、页面、留存和利润会互相影响。这里把它们拆成可验证的路径，让你先定位瓶颈，再做下一步动作。
         </p>
-      </header>
-
-      <section class="doc-section" id="about" data-reveal>
-        <h2>关于本站</h2>
-        <p>
-          这里不复述平台说明书，也不把私有项目原文搬到公网。公开的是去标识化后的判断框架、验证流程和复合案例。
+        <div class="manual-actions">
+          <a class="btn-primary" href="/tutorials">按问题找文章</a>
+          <a class="btn-text" href="/resources">拿清单自查 →</a>
+        </div>
+        <p class="manual-boundary-line">
+          不做平台按钮百科；只保留会改变判断顺序、停止条件或验证动作的内容。
         </p>
-        <ul class="doc-bullet-list">
-          <li>36 篇广告投放文章，先把首页承诺真正补齐。</li>
-          <li>Feed / GMC、追踪与归因、CRO / Checkout 形成同一条诊断链。</li>
-          <li>EDM、AI 工作流、SEO / GEO 和利润经营负责后续复利与约束。</li>
-        </ul>
-      </section>
+      </div>
 
-      <section class="doc-section" id="usage" data-reveal>
-        <h2>怎么用这个站</h2>
-        <div class="doc-step-list">
-          {usageSteps.map(([index, title, body]) => (
-            <div>
-              <span>{index}</span>
-              <p>
-                <strong>{title}</strong>
-                {body}
-              </p>
-            </div>
-          ))}
+      <aside class="symptom-panel" aria-labelledby="symptom-panel-title">
+        <div class="symptom-panel-head">
+          <p>从症状开始</p>
+          <h2 id="symptom-panel-title">你现在卡在哪一步？</h2>
         </div>
-      </section>
-
-      <section class="doc-section" id="map" data-reveal>
-        <div class="doc-section-title-row">
-          <h2>知识地图</h2>
-          <a href="/tutorials">进入知识库</a>
-        </div>
-        <div class="doc-index-list">
-          {knowledgeDomains.map((domain) => (
-            <a href={domain.href}>
-              <span>{domain.code}</span>
-              <div>
-                <h3>{domain.title}</h3>
-                <p>{domain.body}</p>
-                <small>{domain.meta}</small>
-              </div>
+        <div class="symptom-list">
+          {symptomRoutes.map((item) => (
+            <a href={item.href}>
+              <strong>{item.symptom}</strong>
+              <span>{item.next}</span>
+              <b aria-hidden="true">→</b>
             </a>
           ))}
         </div>
-      </section>
+      </aside>
+    </header>
 
-      <section class="doc-section" id="cards" data-reveal>
-        <div class="doc-section-title-row">
-          <h2>速查卡</h2>
-          <a href="/resources">全部资源</a>
+    <section class="manual-process" aria-labelledby="manual-process-title" data-reveal>
+      <div class="manual-section-lead">
+        <p>阅读方法</p>
+        <h2 id="manual-process-title">三步完成一次诊断</h2>
+      </div>
+      <ol>
+        {usageSteps.map(([title, body]) => (
+          <li>
+            <strong>{title}</strong>
+            <span>{body}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="manual-section" aria-labelledby="domain-map-title" data-reveal>
+      <div class="manual-section-head">
+        <div>
+          <p>问题地图</p>
+          <h2 id="domain-map-title">先进入负责这个结果的那一层</h2>
         </div>
-        <div class="doc-link-list">
+        <a href="/tutorials">查看全部文章 →</a>
+      </div>
+      <div class="domain-index">
+        {knowledgeDomains.map((domain) => (
+          <a href={domain.href}>
+            <div>
+              <h3>{domain.title}</h3>
+              <p>{domain.body}</p>
+            </div>
+            <span>{domain.count} 篇</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="manual-library" data-reveal>
+      <div class="manual-toolbox" aria-labelledby="toolbox-title">
+        <div class="manual-section-head is-compact">
+          <div>
+            <p>速查卡</p>
+            <h2 id="toolbox-title">需要执行时，拿一份清单</h2>
+          </div>
+          <a href="/resources">全部资源 →</a>
+        </div>
+        <div class="toolbox-list">
           {resources.map((item) => (
             <a href={item.href}>
               <span>{item.typeLabel}</span>
               <strong>{item.title}</strong>
+              <small>{item.description}</small>
             </a>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section class="doc-section" id="judgments" data-reveal>
-        <h2>几条核心判断</h2>
-        <div class="doc-quote-list">
-          {judgments.map(([title, body]) => (
-            <blockquote>
-              <p>{title}</p>
-              <cite>{body}</cite>
-            </blockquote>
-          ))}
+      <div class="manual-samples" aria-labelledby="sample-title">
+        <div class="manual-section-head is-compact">
+          <div>
+            <p>公开样本</p>
+            <h2 id="sample-title">先看这些诊断路径</h2>
+          </div>
+          <a href="/tutorials">进入知识库 →</a>
         </div>
-      </section>
-
-      <section class="doc-section" id="writing" data-reveal>
-        <div class="doc-section-title-row">
-          <h2>先看公开样本</h2>
-          <a href="/tutorials">全部文章</a>
-        </div>
-        <div class="doc-featured-list">
+        <div class="sample-list">
           {featuredArticles.map((item) => (
             <a href={`/tutorials/${item.slug}/`}>
               <span>{item.categoryLabel}</span>
@@ -139,22 +166,18 @@ const judgments = [
             </a>
           ))}
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="doc-section doc-final-note" id="contact" data-reveal>
-        <p>如果你正在做 Shopify 独立站，带着站点阶段、已经做过的动作和一个具体问题来，会比泛泛问“怎么增长”有效得多。</p>
-        <a class="doc-primary-link" href="/subscribe">看联系与更新</a>
-      </section>
-    </article>
-
-    <aside class="page-toc" aria-label="本页目录">
-      <strong>本页目录</strong>
-      <a href="#about">关于本站</a>
-      <a href="#usage">怎么用这个站</a>
-      <a href="#map">知识地图</a>
-      <a href="#cards">速查卡</a>
-      <a href="#judgments">核心判断</a>
-      <a href="#writing">公开样本</a>
-    </aside>
-  </div>
+    <footer class="manual-disclosure" data-reveal>
+      <div>
+        <p>公开边界</p>
+        <h2>方法可以公开，私有项目不能被反推</h2>
+      </div>
+      <p>
+        本站不会搬运私有项目原文、名称、账号、截图或可反推数据。案例统一去标识化或合成为复合场景，并把事实、判断和适用边界分开写。
+      </p>
+      <a href="/about#principles">查看判断原则 →</a>
+    </footer>
+  </article>
 </BaseLayout>

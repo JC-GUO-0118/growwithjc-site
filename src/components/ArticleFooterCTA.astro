@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import ArticleRow from './ArticleRow.astro';
 import ResourceCard from './ResourceCard.astro';
 import SubscribePanel from './SubscribePanel.astro';
-import TallyEmbed from './TallyEmbed.astro';
 import { getRelatedTutorialItems, getTutorialSeriesContext, toResourceItem } from '../data/content';
 
 type Props = {
@@ -97,19 +96,9 @@ const relatedResourceItems = relatedResources
 <SubscribePanel
   compact
   title="如果这篇文章正好打中你的问题"
-  description="先去资源页拿对应清单复查；如果你已经能说清楚站点阶段和具体卡点，再进入联系会更有效。"
+  description="先去资源页拿对应清单复查；如果你已经能说清楚站点阶段和具体卡点，再把诊断前信息整理完整。"
   primaryActionHref="/subscribe"
-  primaryActionLabel="看联系与更新"
+  primaryActionLabel="整理诊断前信息"
   secondaryActionHref="/resources"
   secondaryActionLabel="拿相关资源"
 />
-
-<section class="section-wrap spacer-top article-footer-feedback">
-  <div class="shell">
-    <article class="content-card tally-placeholder" data-reveal>
-      <h3>投票与反馈</h3>
-      <p>如果你想看下一篇更具体的拆解，可以把问题留下来。越具体，越容易变成下一篇文章或清单。</p>
-      <TallyEmbed height="220" />
-    </article>
-  </div>
-</section>

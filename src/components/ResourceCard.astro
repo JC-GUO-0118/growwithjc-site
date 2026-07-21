@@ -10,7 +10,7 @@ const { item, relatedTutorials = [] } = Astro.props;
 
 const badgeClass = item.status === 'full' ? 'badge-free' : 'badge-outline';
 const ctaHref = item.status === 'preview' ? '/subscribe' : item.href;
-const ctaLabel = item.status === 'preview' ? '想先拿到？看联系入口' : '查看资源';
+const ctaLabel = item.status === 'preview' ? '查看准备说明' : '查看资源';
 ---
 
 <article class="resource-card" id={item.slug} data-reveal>

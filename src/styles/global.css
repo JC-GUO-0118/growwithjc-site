@@ -3060,23 +3060,6 @@ body.formix-home {
   line-height: 1.85;
 }
 
-.tally-embed,
-.tally-embed iframe {
-  width: 100%;
-}
-
-.tally-embed iframe {
-  border: 0;
-  border-radius: 8px;
-  background: var(--surface);
-}
-
-.tally-placeholder {
-  padding: 1.4rem;
-  border: 1px dashed var(--ink-22);
-  border-radius: 8px;
-}
-
 .site-footer {
   padding: 2.8rem 0 2.2rem;
   border-top: 1px solid var(--ink-12);
@@ -4359,9 +4342,18 @@ body.formix-home {
   margin: 0 auto;
 }
 
+.site-layout.is-sidebarless {
+  width: min(calc(100% - 56px), 1180px);
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .site-main {
   min-width: 0;
   padding: 0 0 5rem 3.5rem;
+}
+
+.site-layout.is-sidebarless .site-main {
+  padding-left: 0;
 }
 
 .site-main .shell {
@@ -5101,6 +5093,10 @@ body.formix-home {
     width: min(calc(100% - 32px), var(--max-shell));
   }
 
+  .site-layout.is-sidebarless {
+    width: min(calc(100% - 32px), 1180px);
+  }
+
   .header-shell {
     position: relative;
     display: grid;
@@ -5195,6 +5191,10 @@ body.formix-home {
   .site-layout,
   .site-footer {
     width: min(calc(100% - 32px), var(--max-shell));
+  }
+
+  .site-layout.is-sidebarless {
+    width: min(calc(100% - 32px), 1180px);
   }
 
   .doc-page-head h1,

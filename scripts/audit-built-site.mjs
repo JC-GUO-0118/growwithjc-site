@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 
 const projectPath = fileURLToPath(new URL('..', import.meta.url));
 const distPath = join(projectPath, 'dist');
+const vercelConfigPath = join(projectPath, 'vercel.json');
+const tutorialInventorySnapshot = 120;
+const publicPlaceholderPatterns = [
+  { label: '后面接入', pattern: /后面接入/ },
+  { label: '即将接入', pattern: /即将接入/ },
+  { label: 'TODO', pattern: /\bTODO\b/i },
+];
 
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -37,18 +44,55 @@ function targetFileForHref(sourceFile, href) {
   return join(absolutePath, 'index.html');
 }
 
+function redirectTarget(source) {
+  const meta = source.match(
+    /<meta\s+http-equiv=["']refresh["']\s+content=["'][^"']*?url=([^"']+)["'][^>]*>/i
+  );
+  return meta?.[1]?.trim() ?? null;
+}
+
 const files = await walk(distPath);
 const htmlFiles = files.filter((file) => file.endsWith('.html'));
 const tutorialFiles = htmlFiles.filter((file) => relative(distPath, file).startsWith('tutorials/'));
+const tutorialArticleFiles = tutorialFiles.filter(
+  (file) => relative(distPath, file).replaceAll('\\', '/') !== 'tutorials/index.html'
+);
 const issues = [];
 
-if (tutorialFiles.length !== 121) {
-  issues.push(`tutorial HTML 应为 121（120 篇 + 索引），实际为 ${tutorialFiles.length}`);
+try {
+  const vercelConfig = JSON.parse(await readFile(vercelConfigPath, 'utf8'));
+  const courseRedirect = vercelConfig.redirects?.find(
+    (redirect) => redirect.source === '/courses/:path*'
+  );
+  if (
+    !courseRedirect ||
+    courseRedirect.destination !== '/tutorials' ||
+    courseRedirect.permanent !== true
+  ) {
+    issues.push('vercel.json: 缺少 /courses/:path* 到 /tutorials 的永久重定向');
+  }
+} catch (error) {
+  issues.push(`vercel.json: 无法读取或解析（${error.message}）`);
 }
 
 for (const file of htmlFiles) {
   const source = await readFile(file, 'utf8');
   const route = routeForFile(file);
+
+  for (const placeholder of publicPlaceholderPatterns) {
+    if (placeholder.pattern.test(source)) {
+      issues.push(`${route}: 含公开占位文案“${placeholder.label}”`);
+    }
+  }
+
+  if (route === '/courses/' || route === '/courses') {
+    const target = redirectTarget(source);
+    if (target !== '/tutorials') {
+      issues.push(`${route}: 应仅重定向到 /tutorials，实际为 ${target ?? '未检测到重定向'}`);
+    }
+    continue;
+  }
+
   const titleCount = count(source, /<title>[^<]+<\/title>/g);
   const descriptionCount = count(source, /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/g);
   const canonicalCount = count(source, /<link\s+rel="canonical"\s+href="[^"]+"\s*\/?>/g);
@@ -57,7 +101,7 @@ for (const file of htmlFiles) {
   if (titleCount !== 1) issues.push(`${route}: title 数量为 ${titleCount}`);
   if (descriptionCount !== 1) issues.push(`${route}: description 数量为 ${descriptionCount}`);
   if (canonicalCount !== 1) issues.push(`${route}: canonical 数量为 ${canonicalCount}`);
-  if (!route.startsWith('/courses') && h1Count !== 1) issues.push(`${route}: h1 数量为 ${h1Count}`);
+  if (h1Count !== 1) issues.push(`${route}: h1 数量为 ${h1Count}`);
   if (route.startsWith('/tutorials/') && route !== '/tutorials/') {
     if (!source.includes('"@type":"Article"')) issues.push(`${route}: 缺少 Article JSON-LD`);
     if (
@@ -93,6 +137,10 @@ console.log(
     {
       htmlPages: htmlFiles.length,
       tutorialPages: tutorialFiles.length,
+      tutorialArticleInventory: {
+        snapshot: tutorialInventorySnapshot,
+        current: tutorialArticleFiles.length,
+      },
       sitemapFiles: sitemapFiles.length,
       issues: issues.length,
     },

@@ -11,6 +11,7 @@ type Props = {
   pageClass?: string;
   ogType?: 'website' | 'article';
   robots?: 'index,follow' | 'noindex,follow';
+  showSidebar?: boolean;
 };
 
 const {
@@ -19,6 +20,7 @@ const {
   pageClass = '',
   ogType = 'website',
   robots = 'index,follow',
+  showSidebar = false,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -49,8 +51,8 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site) : Astro.url;
   </head>
   <body class={pageClass} data-page={pageKind}>
     <SiteHeader items={navItems} currentPath={currentPath} />
-    <div class="site-layout">
-      <SiteSidebar currentPath={currentPath} />
+    <div class:list={['site-layout', !showSidebar && 'is-sidebarless']}>
+      {showSidebar && <SiteSidebar currentPath={currentPath} />}
       <main class="site-main">
         <slot />
       </main>

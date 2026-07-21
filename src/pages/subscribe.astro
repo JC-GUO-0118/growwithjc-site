@@ -1,57 +1,85 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import SubscribePanel from '../components/SubscribePanel.astro';
-import { aboutActions, aboutContactNotes, contactHub } from '../data/site';
+
+const preparationItems = [
+  ['症状', '用一句话描述发生了什么，不要先把原因归给广告、页面或产品。'],
+  ['阶段', '说明站点处于验证、放量、稳定经营还是故障排查阶段。'],
+  ['事实', '列出已经回读确认的事实，并把推测单独标成待验证假设。'],
+  ['动作', '写清已经改过什么、何时改、改后看到了什么结果。'],
+  ['目标', '只选一个最想改变的结果，并说明判断完成的证据。'],
+];
+
+const nextRoutes = [
+  {
+    href: '/tutorials',
+    label: '按问题域找文章',
+    detail: '适合还没有定位到问题层级时，从症状和证据开始排查。',
+  },
+  {
+    href: '/resources',
+    label: '拿速查卡自查',
+    detail: '适合已经知道要检查什么，需要一份可复查的步骤或清单。',
+  },
+  {
+    href: '/about#principles',
+    label: '先看判断边界',
+    detail: '了解本站怎样处理证据、平台时效、复合案例和公开边界。',
+  },
+];
 ---
 
-<BaseLayout title="问题诊断入口 | JC 独立站增长诊断手册" description="带着站点阶段、已验证事实、待验证假设、已做动作和一个明确结果进入独立站问题诊断。">
-  <section class="page-hero doc-library-hero" data-word="Reach,">
-    <div class="shell" data-reveal>
-      <div class="page-intro-eyebrow">Contact</div>
-      <h1>
-        问题诊断入口
-        <span class="light">先把症状、证据和目标说具体</span>
-      </h1>
-      <p class="page-intro">
-        最有效的开场不是“怎么增长”，而是说清站点阶段、已经验证了什么、还有哪些假设，以及最想先改变哪个结果。
-      </p>
-    </div>
-  </section>
+<BaseLayout
+  title="诊断前准备 | JC 独立站增长诊断手册"
+  description="在进入独立站问题诊断前，先整理症状、阶段、事实、动作与目标。本站当前没有在线诊断表单。"
+>
+  <div class="doc-reading-grid">
+    <article class="doc-article">
+      <header class="doc-page-head" data-reveal>
+        <p class="doc-kicker">诊断前准备</p>
+        <h1>先把问题整理清楚，再决定下一步</h1>
+        <p>
+          本站当前没有在线诊断表单。这一页只负责把模糊的“怎么增长”整理成可以验证的问题，不会把站内跳转伪装成咨询入口。
+        </p>
+      </header>
 
-  <SubscribePanel
-    title={contactHub.title}
-    description={contactHub.description}
-    primaryActionHref={contactHub.primaryAction.href}
-    primaryActionLabel={contactHub.primaryAction.label}
-    secondaryActionHref={contactHub.secondaryAction.href}
-    secondaryActionLabel={contactHub.secondaryAction.label}
-    note={contactHub.note}
-    status={contactHub.status}
-  />
+      <section class="doc-section" data-reveal>
+        <h2>先准备这五项</h2>
+        <div class="doc-step-list">
+          {preparationItems.map(([title, body]) => (
+            <div>
+              <span aria-hidden="true">—</span>
+              <p>
+                <strong>{title}</strong>
+                {body}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-  <section class="section-wrap spacer-top">
-    <div class="shell">
-      <SectionHeading label="Now" title="当前建议的使用方式" light="问题越具体，诊断越有效" />
-      <div class="content-grid" data-reveal>
-        {aboutContactNotes.map((item) => (
-          <article class="content-card">
-            <p>{item}</p>
-          </article>
-        ))}
-      </div>
+      <section class="doc-section" data-reveal>
+        <h2>什么才算准备好了</h2>
+        <p>
+          你能够区分“已经发生的事实”和“对原因的猜测”，并能说清下一次检查要证明或排除什么。证据还不够时，最有效的下一步通常不是继续改设置，而是先补齐可回读的证据。
+        </p>
+      </section>
 
-      <div class="bundle-strip" data-reveal>
-        <p>如果你现在只是想判断内容是不是对口，先看文章系列，再去资源页拿对应框架；如果要联系，尽量带着一个具体问题来。</p>
-        <div class="hero-actions">
-          {aboutActions.map((item) => (
-            <a href={item.href} class={item.href === '/subscribe' ? 'btn-text' : 'btn-primary'}>
-              {item.label}
-              <span aria-hidden="true">&rarr;</span>
+      <section class="doc-section" data-reveal>
+        <div class="doc-section-title-row">
+          <h2>从这里继续</h2>
+        </div>
+        <div class="doc-index-list">
+          {nextRoutes.map((item) => (
+            <a href={item.href}>
+              <span aria-hidden="true">→</span>
+              <div>
+                <h3>{item.label}</h3>
+                <p>{item.detail}</p>
+              </div>
             </a>
           ))}
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    </article>
+  </div>
 </BaseLayout>

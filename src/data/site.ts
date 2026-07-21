@@ -286,7 +286,6 @@ export const navItems: NavItem[] = [
   { href: '/tutorials', label: '知识库' },
   { href: '/resources', label: '速查卡' },
   { href: '/about', label: '关于我' },
-  { href: '/subscribe', label: '诊断入口' },
 ];
 
 export const siteSidebarGroups: SidebarGroup[] = [
@@ -361,12 +360,12 @@ export const aboutStats: AboutStat[] = [
 ];
 
 export const contactHub = {
-  title: '带着一个具体问题来',
+  title: '先把问题整理到可诊断状态',
   description:
-    '如果你正在做 Shopify 独立站，最好先说清楚阶段、站点状态、已经做过什么，以及现在最想解决的一个结果。',
+    '先写清站点阶段、发生了什么、已经做过哪些动作，以及现在最想改变的一个结果。',
   note:
-    '先从对应问题域完成自查；如果仍然无法定位，再带着已验证事实、未验证假设和一个明确结果进入诊断。',
-  status: ['Shopify 独立站优先', '问题越具体越好', '按验证推进'],
+    '当前没有在线诊断表单。这组入口只帮助你先完成自查，不会把站内跳转伪装成咨询服务。',
+  status: ['写清症状', '区分事实与假设', '保留验证证据'],
   primaryAction: {
     href: '/tutorials',
     label: '先看诊断文章',
@@ -378,21 +377,21 @@ export const contactHub = {
 };
 
 export const aboutContactNotes = [
-  '如果你要咨询，最好带着站点阶段、核心问题、已经做过的动作和最想解决的一个结果来。',
-  '如果你只是想判断内容是否对口，先看文章和资源就够了，不需要立刻进入咨询。',
+  '先用一句话描述症状，再补充站点阶段、已经做过的动作和最想改变的一个结果。',
+  '如果只是判断内容是否对口，先看文章和资源就够了；当前没有需要填写的在线诊断表单。',
   '我不承诺 ROAS、CPA、排名或收入；诊断交付的是证据路径、问题优先级和下一步动作。',
 ];
 
 export const aboutActions: LinkAction[] = [
   { href: '/tutorials', label: '按问题域看文章' },
   { href: '/resources', label: '查看执行清单' },
-  { href: '/subscribe', label: '进入诊断入口' },
+  { href: '/subscribe', label: '查看诊断前准备' },
 ];
 
 export const faqs: FaqItem[] = [
   {
     question: '这个站是做什么的？',
-    answer: '这是 JC 的个人网站，主线是 Shopify 独立站增长诊断，以及 AI 如何进入真实运营流程。它先展示判断方式，再承接文章、资源、咨询和验证中的模块。',
+    answer: '这是 JC 的个人网站，主线是 Shopify 独立站增长诊断，以及 AI 如何进入真实运营流程。它先展示判断方式，再承接文章、资源和验证模块。',
   },
   {
     question: '第一次进来，应该从哪里开始看？',
@@ -403,8 +402,8 @@ export const faqs: FaqItem[] = [
     answer: '文章解释判断顺序、常见误判和适用边界；速查卡负责把验证动作、输入、输出与停止条件记录下来。两者都不会替代当前平台规则或你的真实业务证据。',
   },
   {
-    question: '为什么不把订阅放成唯一 CTA？',
-    answer: '现在更重要的是让你先判断内容和问题是否对口。联系入口会统一维护，但不会用一个还没接好的表单制造虚假的转化感。',
+    question: '为什么现在不放在线表单？',
+    answer: '现在更重要的是让你先判断内容和问题是否对口。真实接收与回复链路尚未接通前，本站不会用一个空壳表单制造虚假的转化感。',
   },
   {
     question: '文章里的案例是真实客户案例吗？',
@@ -419,7 +418,7 @@ export const faqs: FaqItem[] = [
     answer: '官方文档已经能更准确地解释注册、按钮和术语。本站只保留会改变经营判断的内容：先做什么、何时停止、常见误判和如何验证。',
   },
   {
-    question: '现在怎么联系你？',
-    answer: '从站内诊断入口开始，先准备站点阶段、已验证事实、仍待验证的假设、已经做过的动作和最想改变的一个结果。',
+    question: '目前最合适的下一步是什么？',
+    answer: '先打开“诊断前准备”，整理站点阶段、已验证事实、待验证假设、已做动作和最想改变的一个结果。本站目前没有公开在线诊断表单。',
   },
 ];
